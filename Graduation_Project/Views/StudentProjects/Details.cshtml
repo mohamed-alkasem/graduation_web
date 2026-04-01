@@ -1,0 +1,24 @@
+﻿@model GraduationProject.Models.Project
+
+@{
+    ViewData["Title"] = "Project Details";
+}
+
+<h2 class="mb-4">Project Details</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h3>@Model.Title</h3>
+        <p><strong>Description:</strong> @Model.Description</p>
+        <p><strong>Repository:</strong> @Model.RepositoryUrl</p>
+        <p><strong>Demo:</strong> @Model.DemoUrl</p>
+        <p><strong>Evaluation Status:</strong> @Model.EvaluationStatus</p>
+
+        @if (Model.ProjectEvaluation != null)
+        {
+            <hr />
+            <h4>Evaluation Result</h4>
+            <p><strong>Score:</strong> @Model.ProjectEvaluation.Score</p>
+        }
+    </div>
+</div>

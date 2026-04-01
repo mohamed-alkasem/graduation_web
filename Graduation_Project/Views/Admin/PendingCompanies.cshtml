@@ -1,0 +1,42 @@
+﻿@model IEnumerable<GraduationProject.Models.CompanyProfile>
+
+@{
+    ViewData["Title"] = "Pending Companies";
+}
+
+<h2 class="mb-4">Pending Companies</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success">No pending companies.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Company Name</th>
+                <th>Industry</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var company in Model)
+            {
+                <tr>
+                    <td>@company.CompanyName</td>
+                    <td>@company.Industry</td>
+                    <td>@company.User?.Email</td>
+                    <td>
+                        <form asp-action="ApproveCompany" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@company.Id" />
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

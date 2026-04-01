@@ -1,0 +1,46 @@
+﻿@model IEnumerable<GraduationProject.Models.Project>
+
+@{
+    ViewData["Title"] = "My Projects";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>My Projects</h2>
+    <a asp-action="Create" class="btn btn-success">Add New Project</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No projects found.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Evaluation Status</th>
+                <th>Created At</th>
+                <th style="width:220px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.EvaluationStatus</td>
+                    <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+
+                        <form asp-action="Evaluate" asp-route-id="@item.Id" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-warning">Evaluate</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

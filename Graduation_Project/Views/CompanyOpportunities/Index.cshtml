@@ -1,0 +1,77 @@
+﻿@model IEnumerable<GraduationProject.Models.Opportunity>
+
+@{
+    ViewData["Title"] = "Fırsat Yönetimi";
+}
+
+<h2 class="mb-4">Fırsat Yönetimi</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni Fırsat Ekle</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz eklenmiş fırsat yok.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Başlık</th>
+                <th>Tür</th>
+                <th>Gerekli Yetenekler</th>
+                <th>Son Başvuru Tarihi</th>
+                <th>Durum</th>
+                <th style="width: 320px;">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Type</td>
+                    <td>@item.RequiredSkills</td>
+                    <td>@item.Deadline.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Pasif</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-controller="Applications"
+                           asp-action="OpportunityApplicants"
+                           asp-route-opportunityId="@item.Id"
+                           class="btn btn-info btn-sm">
+                            Başvuranları Gör
+                        </a>
+
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu fırsatı silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

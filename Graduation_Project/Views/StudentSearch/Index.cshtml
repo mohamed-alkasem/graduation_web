@@ -1,0 +1,60 @@
+﻿@model IEnumerable<GraduationProject.Models.StudentProfile>
+
+@{
+    ViewData["Title"] = "البحث عن الطلاب";
+    var selectedMajor = Context.Request.Query["major"].ToString();
+    var selectedMinScore = Context.Request.Query["minScore"].ToString();
+}
+
+<h2 class="mb-4">البحث عن الطلاب</h2>
+
+<form method="get" asp-action="Index" class="row g-3 mb-4">
+    <div class="col-md-5">
+        <label class="form-label">التخصص</label>
+        <input type="text" name="major" value="@selectedMajor" class="form-control" placeholder="مثلاً: Software Engineering" />
+    </div>
+
+    <div class="col-md-5">
+        <label class="form-label">الحد الأدنى للتقييم</label>
+        <input type="number" name="minScore" value="@selectedMinScore" class="form-control" placeholder="مثلاً: 70" />
+    </div>
+
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">فلترة</button>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">لا يوجد طلاب مطابقون للفلترة الحالية.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>التخصص</th>
+                <th>عدد المشاريع</th>
+                <th>أعلى تقييم مشروع</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                var topScore = student.Projects?
+                .Where(p => p.ProjectEvaluation != null)
+                .Select(p => p.ProjectEvaluation.Score)
+                .DefaultIfEmpty(0)
+                .Max();
+
+                <tr>
+                    <td>@student.User?.FullName</td>
+                    <td>@student.Major</td>
+                    <td>@(student.Projects?.Count ?? 0)</td>
+                    <td>@topScore</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

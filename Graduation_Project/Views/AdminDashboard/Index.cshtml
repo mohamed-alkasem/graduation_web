@@ -1,0 +1,28 @@
+﻿@model GraduationProject.ViewModels.Dashboard.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Students</h5><h3>@Model.StudentsCount</h3></div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Companies</h5><h3>@Model.CompaniesCount</h3></div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Pending Companies</h5><h3>@Model.PendingCompaniesCount</h3></div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Projects</h5><h3>@Model.ProjectsCount</h3></div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Opportunities</h5><h3>@Model.OpportunitiesCount</h3></div></div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center"><div class="card-body"><h5>Applications</h5><h3>@Model.ApplicationsCount</h3></div></div>
+    </div>
+</div>

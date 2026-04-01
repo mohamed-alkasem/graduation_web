@@ -1,0 +1,45 @@
+﻿@model GraduationProject.Models.Opportunity
+
+@{
+    ViewData["Title"] = "Opportunity Details";
+}
+
+<h2 class="mb-4">Opportunity Details</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h3>@Model.Title</h3>
+        <p><strong>Description:</strong> @Model.Description</p>
+        <p><strong>Type:</strong> @Model.Type</p>
+        <p><strong>Required Skills:</strong> @Model.RequiredSkills</p>
+        <p><strong>Requirements:</strong> @Model.Requirements</p>
+        <p><strong>Deadline:</strong> @Model.Deadline.ToString("yyyy-MM-dd")</p>
+    </div>
+</div>
+
+@if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Student"))
+{
+    <div class="card">
+        <div class="card-body">
+            <h4>Apply to this Opportunity</h4>
+
+            <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="OpportunityId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Upload CV</label>
+                    <input type="file" name="cvFile" class="form-control" required />
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="IsBlindApplication" value="true" class="form-check-input" id="blindMode" />
+                    <label class="form-check-label" for="blindMode">Apply in Blind Mode</label>
+                </div>
+
+                <button type="submit" class="btn btn-success">Apply Now</button>
+            </form>
+        </div>
+    </div>
+}

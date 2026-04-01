@@ -1,0 +1,84 @@
+﻿@model IEnumerable<GraduationProject.Models.Application>
+
+@{
+    ViewData["Title"] = "Applicants";
+}
+
+<h2 class="mb-4">Applicants</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No applicants yet.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Match %</th>
+                <th>Blind Mode</th>
+                <th>Status</th>
+                <th>Score</th>
+                <th>CV</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var score = item.StudentProfile?.Projects?
+                .Where(p => p.ProjectEvaluation != null)
+                .Select(p => p.ProjectEvaluation!.Score)
+                .DefaultIfEmpty(0)
+                .Max();
+
+                <tr>
+                    <td>
+                        @if (item.IsBlindApplication)
+                        {
+                            <span class="text-muted">Anonymous Candidate</span>
+                        }
+                        else
+                        {
+                            @item.StudentProfile?.User?.FullName
+                        }
+                    </td>
+
+                    <td>@item.MatchPercentage</td>
+                    <td>@item.IsBlindApplication</td>
+                    <td>@item.Status</td>
+                    <td>@score</td>
+
+                    <td>
+                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-secondary">Open CV</a>
+                    </td>
+
+                    <td>
+                        <form asp-action="UpdateStatus" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="ApplicationId" value="@item.Id" />
+                            <input type="hidden" name="opportunityId" value="@item.OpportunityId" />
+
+                            <select name="Status" class="form-select form-select-sm mb-2">
+                                @foreach (var status in Enum.GetValues(typeof(GraduationProject.Models.ApplicationStatus)))
+                                {
+                                    if (status!.ToString() == item.Status.ToString())
+                                    {
+                                        <option value="@status" selected>@status</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status">@status</option>
+                                    }
+                                }
+                            </select>
+
+                            <button type="submit" class="btn btn-sm btn-warning">Update</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

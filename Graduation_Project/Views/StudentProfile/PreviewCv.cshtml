@@ -1,0 +1,87 @@
+﻿@model Graduation_Project.ViewModels.Cv.CvViewModel
+
+@{
+    ViewData["Title"] = "CV Preview";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>CV Preview</h2>
+    <a asp-action="DownloadCv" class="btn btn-success">Download PDF</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2>@Model.FullName</h2>
+        <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+        <p class="mb-1"><strong>Phone:</strong> @Model.PhoneNumber</p>
+        <p class="mb-1"><strong>University:</strong> @Model.University</p>
+        <p class="mb-1"><strong>Faculty:</strong> @Model.Faculty</p>
+        <p class="mb-3"><strong>Major:</strong> @Model.Major</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <hr />
+            <h4>Profile Summary</h4>
+            <p>@Model.Bio</p>
+        }
+
+        @if (Model.Skills.Any())
+        {
+            <hr />
+            <h4>Skills</h4>
+            <ul>
+                @foreach (var skill in Model.Skills)
+                {
+                    <li>@skill</li>
+                }
+            </ul>
+        }
+
+        @if (Model.Projects.Any())
+        {
+            <hr />
+            <h4>Projects</h4>
+
+            @foreach (var project in Model.Projects)
+            {
+                <div class="mb-3">
+                    <h5>@project.Title</h5>
+                    <p>@project.Description</p>
+
+                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
+                    {
+                        <p><strong>Repository:</strong> @project.RepositoryUrl</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
+                    {
+                        <p><strong>Demo:</strong> @project.DemoUrl</p>
+                    }
+                </div>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl) ||
+                !string.IsNullOrWhiteSpace(Model.GitHubUrl) ||
+                !string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+        {
+            <hr />
+            <h4>Links</h4>
+
+            @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+            {
+                <p><strong>LinkedIn:</strong> @Model.LinkedInUrl</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
+            {
+                <p><strong>GitHub:</strong> @Model.GitHubUrl</p>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+            {
+                <p><strong>Portfolio:</strong> @Model.PortfolioUrl</p>
+            }
+        }
+    </div>
+</div>

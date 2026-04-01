@@ -1,0 +1,38 @@
+﻿@model IEnumerable<GraduationProject.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<h2 class="mb-4">Notifications</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No notifications found.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var item in Model)
+        {
+            <div class="list-group-item mb-2">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-1">@item.Title</h5>
+                    <small>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                </div>
+
+                <p class="mb-1">@item.Message</p>
+                <small>Status: @(item.IsRead ? "Read" : "Unread")</small>
+
+                @if (!item.IsRead)
+                {
+                    <form asp-action="MarkAsRead" method="post" class="mt-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

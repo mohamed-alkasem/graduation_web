@@ -1,0 +1,124 @@
+﻿@model GraduationProject.ViewModels.Home.HomePageViewModel
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">@Model.HeroTitle</h1>
+        <p class="col-md-9 fs-5">
+            @Model.HeroDescription
+        </p>
+
+        @if (User.Identity != null && !User.Identity.IsAuthenticated)
+        {
+            <div class="mt-4">
+                <a asp-controller="Auth" asp-action="RegisterStudent" class="btn btn-success btn-lg me-2">
+                    Join as Student
+                </a>
+                <a asp-controller="Auth" asp-action="RegisterCompany" class="btn btn-primary btn-lg me-2">
+                    Join as Company
+                </a>
+                <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-dark btn-lg">
+                    Login
+                </a>
+            </div>
+        }
+        else
+        {
+            @if (User.IsInRole("Student"))
+            {
+                <a asp-controller="StudentDashboard" asp-action="Index" class="btn btn-success btn-lg mt-3">
+                    Go to Student Dashboard
+                </a>
+            }
+
+            @if (User.IsInRole("Company"))
+            {
+                <a asp-controller="CompanyDashboard" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+                    Go to Company Dashboard
+                </a>
+            }
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-controller="AdminDashboard" asp-action="Index" class="btn btn-dark btn-lg mt-3">
+                    Go to Admin Dashboard
+                </a>
+            }
+        }
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">For Students</h4>
+                <p class="card-text">
+                    Students can build a professional profile, upload projects, track evaluations, generate CVs,
+                    and apply to internships or jobs.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">For Companies</h4>
+                <p class="card-text">
+                    Companies can publish opportunities, review applicants, filter by match percentage,
+                    and access AI-generated project insights.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">Fair Hiring</h4>
+                <p class="card-text">
+                    Blind applications help reduce bias by hiding personal identity details in the early stages
+                    and focusing on skills and merit.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3>How the platform works</h3>
+                <ol class="mt-3">
+                    <li class="mb-2">Student registers and completes profile.</li>
+                    <li class="mb-2">Student uploads projects.</li>
+                    <li class="mb-2">AI evaluates the project in the background.</li>
+                    <li class="mb-2">Company posts opportunities.</li>
+                    <li class="mb-2">Student applies using a CV and optional blind mode.</li>
+                    <li class="mb-2">AI calculates match percentage for the application.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h3>Main Features</h3>
+                <ul class="mt-3">
+                    <li class="mb-2">Project portfolio management</li>
+                    <li class="mb-2">AI project evaluation</li>
+                    <li class="mb-2">CV matching with opportunities</li>
+                    <li class="mb-2">Blind application mode</li>
+                    <li class="mb-2">Admin approval for companies</li>
+                    <li class="mb-2">Notification system</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

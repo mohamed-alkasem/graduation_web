@@ -1,0 +1,98 @@
+﻿using System.Security.Claims;
+using Graduation_Project.DTOs.Company;
+using Graduation_Project.Services.Interfaces;
+using GraduationProject.DTOs.Application;
+using GraduationProject.DTOs.Application;
+using GraduationProject.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Graduation_Project.Controllers
+{
+    [Authorize]
+    public class ApplicationsController : Controller
+    {
+        private readonly IApplicationService _applicationService;
+        private readonly IStudentService _studentService;
+        private readonly IFileService _fileService;
+        private readonly ICvTextExtractorService _cvTextExtractorService;
+
+        public ApplicationsController(
+            IApplicationService applicationService,
+            IStudentService studentService,
+            IFileService fileService,
+            ICvTextExtractorService cvTextExtractorService)
+        {
+            _applicationService = applicationService;
+            _studentService = studentService;
+            _fileService = fileService;
+            _cvTextExtractorService = cvTextExtractorService;
+        }
+
+        [Authorize(Roles = "Student")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Apply(CreateApplicationDto dto, IFormFile cvFile)
+        {
+            if (!ModelState.IsValid || cvFile is null || cvFile.Length == 0)
+            {
+                TempData["ErrorMessage"] = "يرجى رفع ملف السيرة الذاتية بشكل صحيح.";
+                return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
+            var relativePath = await _fileService.UploadFileAsync(cvFile, "cvs");
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                TempData["ErrorMessage"] = "فشل رفع ملف السيرة الذاتية.";
+                return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
+            }
+
+            var cvText = await _cvTextExtractorService.ExtractTextAsync(cvFile);
+
+            var success = await _applicationService.ApplyToOpportunityAsync(
+                student.Id,
+                dto,
+                relativePath,
+                cvText);
+
+            if (!success)
+            {
+                TempData["ErrorMessage"] = "تم التقديم مسبقًا أو أن الفرصة غير موجودة.";
+                return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
+            }
+
+            TempData["SuccessMessage"] = "تم إرسال الطلب بنجاح.";
+            return RedirectToAction("Index", "Opportunities");
+        }
+
+        [Authorize(Roles = "Company")]
+        public async Task<IActionResult> OpportunityApplicants(int opportunityId)
+        {
+            var items = await _applicationService.GetApplicationsForOpportunityAsync(opportunityId);
+            return View(items);
+        }
+
+        [Authorize(Roles = "Company")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(UpdateApplicationStatusDto dto, int opportunityId)
+        {
+            await _applicationService.UpdateApplicationStatusAsync(dto.ApplicationId, dto.Status);
+            TempData["SuccessMessage"] = "تم تحديث حالة الطلب.";
+            return RedirectToAction(nameof(OpportunityApplicants), new { opportunityId });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Filter(int opportunityId, ApplicantFilterDto filter)
+        {
+            var result = await _applicationService.FilterApplicantsAsync(opportunityId, filter);
+            return View("OpportunityApplicants", result);
+        }
+    }
+}
