@@ -1,27 +1,28 @@
 ﻿@model IEnumerable<GraduationProject.Models.Application>
 
 @{
-    ViewData["Title"] = "Applicants";
+    ViewData["Title"] = "Başvuranlar";
 }
 
-<h2 class="mb-4">Applicants</h2>
+<h2 class="mb-4">Başvuranlar</h2>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No applicants yet.</div>
+    <div class="alert alert-info">Henüz başvuru yok.</div>
 }
 else
 {
     <table class="table table-bordered table-striped">
         <thead>
             <tr>
-                <th>Student</th>
-                <th>Match %</th>
-                <th>Blind Mode</th>
-                <th>Status</th>
-                <th>Score</th>
+                <th>Öğrenci</th>
+                <th>Eşleşme %</th>
+                <th>Gizli Başvuru</th>
+                <th>Durum</th>
+                <th>Proje Skoru</th>
                 <th>CV</th>
-                <th>Update Status</th>
+                <th>Profil</th>
+                <th>Durum Güncelle</th>
             </tr>
         </thead>
         <tbody>
@@ -37,7 +38,7 @@ else
                     <td>
                         @if (item.IsBlindApplication)
                         {
-                            <span class="text-muted">Anonymous Candidate</span>
+                            <span class="text-muted">Anonim Aday</span>
                         }
                         else
                         {
@@ -46,12 +47,22 @@ else
                     </td>
 
                     <td>@item.MatchPercentage</td>
-                    <td>@item.IsBlindApplication</td>
+                    <td>@(item.IsBlindApplication ? "Evet" : "Hayır")</td>
                     <td>@item.Status</td>
                     <td>@score</td>
 
                     <td>
-                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-secondary">Open CV</a>
+                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-secondary">
+                            CV Aç
+                        </a>
+                    </td>
+
+                    <td>
+                        <a asp-action="ApplicantProfile"
+                           asp-route-applicationId="@item.Id"
+                           class="btn btn-sm btn-info">
+                            Profili Gör
+                        </a>
                     </td>
 
                     <td>
@@ -74,7 +85,7 @@ else
                                 }
                             </select>
 
-                            <button type="submit" class="btn btn-sm btn-warning">Update</button>
+                            <button type="submit" class="btn btn-sm btn-warning">Güncelle</button>
                         </form>
                     </td>
                 </tr>

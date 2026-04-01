@@ -78,5 +78,9 @@ namespace Graduation_Project.Services
                 Projects = student.Projects.OrderByDescending(x => x.CreatedAt).ToList()
             };
         }
+        public async Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId)
+        {
+            return await _studentRepository.GetFullStudentProfileByIdAsync(studentId);
+        }
     }
 }

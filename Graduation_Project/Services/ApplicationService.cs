@@ -105,5 +105,9 @@ namespace Graduation_Project.Services
                     NotificationType.ApplicationUpdate);
             }
         }
+        public async Task<Application?> GetByIdAsync(int applicationId)
+        {
+            return await _applicationRepository.GetByIdAsync(applicationId);
+        }
     }
 }

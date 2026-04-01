@@ -1,0 +1,139 @@
+﻿@model Graduation_Project.ViewModels.Applications.ApplicantProfileViewModel
+
+@{
+    ViewData["Title"] = "Aday Profili";
+}
+
+<h2 class="mb-4">Aday Profili</h2>
+
+@if (Model.IsBlindApplication)
+{
+    <div class="alert alert-warning">
+        Bu başvuru anonim olarak gönderildi. Kişisel bilgiler gizlenmiştir.
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Genel Bilgiler</strong>
+    </div>
+    <div class="card-body">
+        @if (!Model.IsBlindApplication)
+        {
+            <p><strong>Ad Soyad:</strong> @Model.FullName</p>
+            <p><strong>E-posta:</strong> @Model.Email</p>
+            <p><strong>Telefon:</strong> @Model.PhoneNumber</p>
+        }
+
+        <p><strong>Üniversite:</strong> @Model.University</p>
+        <p><strong>Fakülte:</strong> @Model.Faculty</p>
+        <p><strong>Bölüm:</strong> @Model.Major</p>
+        <p><strong>Sınıf:</strong> @Model.AcademicYear</p>
+        <p><strong>Eşleşme Oranı:</strong> @Model.MatchPercentage%</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <p><strong>Biyografi:</strong> @Model.Bio</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+        {
+            <p><strong>LinkedIn:</strong> <a href="@Model.LinkedInUrl" target="_blank">@Model.LinkedInUrl</a></p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
+        {
+            <p><strong>GitHub:</strong> <a href="@Model.GitHubUrl" target="_blank">@Model.GitHubUrl</a></p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+        {
+            <p><strong>Portfolio:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
+        }
+
+        <p>
+            <strong>CV:</strong>
+            <a href="@Model.CvFilePath" target="_blank" class="btn btn-sm btn-secondary ms-2">
+                CV Aç
+            </a>
+        </p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Yetenekler</strong>
+    </div>
+    <div class="card-body">
+        @if (Model.Skills.Any())
+        {
+            <ul class="mb-0">
+                @foreach (var skill in Model.Skills)
+                {
+                    <li>@skill</li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="mb-0">Yetenek eklenmemiş.</p>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Projeler</strong>
+    </div>
+    <div class="card-body">
+        @if (Model.Projects.Any())
+        {
+            @foreach (var project in Model.Projects)
+            {
+                <div class="border rounded p-3 mb-3">
+                    <h5>@project.Title</h5>
+                    <p>@project.Description</p>
+
+                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
+                    {
+                        <p>
+                            <strong>Repository:</strong>
+                            <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a>
+                        </p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
+                    {
+                        <p>
+                            <strong>Demo:</strong>
+                            <a href="@project.DemoUrl" target="_blank">@project.DemoUrl</a>
+                        </p>
+                    }
+
+                    @if (project.ProjectEvaluation is not null)
+                    {
+                        <hr />
+                        <p><strong>Skor:</strong> @project.ProjectEvaluation.Score</p>
+                        <p><strong>Güçlü Yönler:</strong> @project.ProjectEvaluation.StrengthPoints</p>
+                        <p><strong>Zayıf Yönler:</strong> @project.ProjectEvaluation.WeaknessPoints</p>
+                        <p><strong>Geliştirme Önerileri:</strong> @project.ProjectEvaluation.ImprovementSuggestions</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Bu proje henüz değerlendirilmemiş.</p>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <p class="mb-0">Proje bulunamadı.</p>
+        }
+    </div>
+</div>
+
+<a asp-action="OpportunityApplicants"
+   asp-route-opportunityId="@Model.OpportunityId"
+   class="btn btn-secondary">
+    Geri Dön
+</a>

@@ -54,5 +54,16 @@ namespace Graduation_Project.Repositories
             return _context.StudentProfiles.AsQueryable();
         }
 
+        public async Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId)
+        {
+            return await _context.StudentProfiles
+                .Include(s => s.User)
+                .Include(s => s.Projects)
+                    .ThenInclude(p => p.ProjectEvaluation)
+                .Include(s => s.StudentSkills)
+                    .ThenInclude(ss => ss.Skill)
+                .FirstOrDefaultAsync(s => s.Id == studentId);
+        }
+
     }
 }

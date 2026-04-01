@@ -6,6 +6,7 @@ using GraduationProject.DTOs.Application;
 using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Graduation_Project.ViewModels.Applications;
 
 namespace Graduation_Project.Controllers
 {
@@ -88,11 +89,55 @@ namespace Graduation_Project.Controllers
             return RedirectToAction(nameof(OpportunityApplicants), new { opportunityId });
         }
 
+        [Authorize(Roles = "Company")]
         [HttpGet]
         public async Task<IActionResult> Filter(int opportunityId, ApplicantFilterDto filter)
         {
             var result = await _applicationService.FilterApplicantsAsync(opportunityId, filter);
             return View("OpportunityApplicants", result);
+        }
+
+        [Authorize(Roles = "Company")]
+        public async Task<IActionResult> ApplicantProfile(int applicationId)
+        {
+            var application = await _applicationService.GetByIdAsync(applicationId);
+            if (application is null)
+                return NotFound();
+
+            var student = await _studentService.GetFullStudentProfileByIdAsync(application.StudentProfileId);
+            if (student is null)
+                return NotFound();
+
+            var vm = new ApplicantProfileViewModel
+            {
+                ApplicationId = application.Id,
+                OpportunityId = application.OpportunityId,
+                IsBlindApplication = application.IsBlindApplication,
+
+                FullName = application.IsBlindApplication ? null : student.User?.FullName,
+                Email = application.IsBlindApplication ? null : student.User?.Email,
+                PhoneNumber = application.IsBlindApplication ? null : student.User?.PhoneNumber,
+
+                University = student.University,
+                Faculty = student.Faculty,
+                Major = student.Major,
+                AcademicYear = student.AcademicYear,
+
+                Bio = student.Bio,
+                LinkedInUrl = student.LinkedInUrl,
+                GitHubUrl = student.GitHubUrl,
+                PortfolioUrl = student.PortfolioUrl,
+
+                MatchPercentage = application.MatchPercentage,
+                CvFilePath = application.CvFilePath,
+
+                Skills = student.StudentSkills.Select(x => x.Skill.Name).ToList(),
+                Projects = student.Projects
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ToList()
+            };
+
+            return View(vm);
         }
     }
 }

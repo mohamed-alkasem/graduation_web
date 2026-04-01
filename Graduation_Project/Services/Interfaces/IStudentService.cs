@@ -13,6 +13,7 @@ namespace Graduation_Project.Services.Interfaces
 
         Task<bool> UpdateProfileAsync(string userId, UpdateStudentProfileDto dto);
         Task<CvViewModel?> BuildCvAsync(string userId);
+        Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId);
 
     }
 }

@@ -11,6 +11,7 @@ namespace Graduation_Project.Repositories.Interfaces
         Task<StudentProfile?> GetStudentWithSkillsAsync(int studentId);
         Task<StudentProfile?> GetFullStudentProfileByUserIdAsync(string userId);
         IQueryable<StudentProfile> GetAllQueryable();
+        Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId);
 
     }
 }

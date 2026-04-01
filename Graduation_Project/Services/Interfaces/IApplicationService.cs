@@ -12,5 +12,6 @@ namespace Graduation_Project.Services.Interfaces
         Task<IEnumerable<Application>> GetApplicationsForOpportunityAsync(int opportunityId);
         Task<IEnumerable<Application>> FilterApplicantsAsync(int opportunityId, ApplicantFilterDto filter);
         Task UpdateApplicationStatusAsync(int applicationId, ApplicationStatus status);
+        Task<Application?> GetByIdAsync(int applicationId);
     }
 }
