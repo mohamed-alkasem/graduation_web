@@ -4,16 +4,21 @@ using Graduation_Project.Repositories.Interfaces;
 using Graduation_Project.Services.Interfaces;
 using Graduation_Project.ViewModels.Cv;
 using GraduationProject.Models;
+using GraduationProject.Repositories.Interfaces;
 
 namespace Graduation_Project.Services
 {
     public class StudentService : IStudentService
     {
         private readonly IStudentRepository _studentRepository;
+        private readonly ISkillRepository _skillRepository;
 
-        public StudentService(IStudentRepository studentRepository)
+        public StudentService(
+            IStudentRepository studentRepository,
+            ISkillRepository skillRepository)
         {
             _studentRepository = studentRepository;
+            _skillRepository = skillRepository;
         }
 
         public async Task<StudentProfile?> GetByUserIdAsync(string userId)
@@ -31,9 +36,14 @@ namespace Graduation_Project.Services
             return await _studentRepository.GetFullStudentProfileByUserIdAsync(userId);
         }
 
+        public async Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId)
+        {
+            return await _studentRepository.GetFullStudentProfileByIdAsync(studentId);
+        }
+
         public async Task<bool> UpdateProfileAsync(string userId, UpdateStudentProfileDto dto)
         {
-            var student = await _studentRepository.GetByUserIdAsync(userId);
+            var student = await _studentRepository.GetFullStudentProfileByUserIdAsync(userId);
             if (student is null || student.User is null)
                 return false;
 
@@ -50,8 +60,52 @@ namespace Graduation_Project.Services
             student.PortfolioUrl = dto.PortfolioUrl;
             student.UpdatedAt = DateTime.UtcNow;
 
+            var parsedSkillNames = (dto.SkillsText ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var allSkills = (await _skillRepository.GetAllAsync()).ToList();
+
+            var finalSkills = new List<Skill>();
+
+            foreach (var skillName in parsedSkillNames)
+            {
+                var existingSkill = allSkills.FirstOrDefault(s =>
+                    s.Name.Equals(skillName, StringComparison.OrdinalIgnoreCase));
+
+                if (existingSkill is not null)
+                {
+                    finalSkills.Add(existingSkill);
+                    continue;
+                }
+
+                var newSkill = new Skill
+                {
+                    Name = skillName
+                };
+
+                await _skillRepository.AddAsync(newSkill);
+                allSkills.Add(newSkill);
+                finalSkills.Add(newSkill);
+            }
+
+            student.StudentSkills.Clear();
+
+            foreach (var skill in finalSkills)
+            {
+                student.StudentSkills.Add(new StudentSkill
+                {
+                    StudentProfileId = student.Id,
+                    Skill = skill
+                });
+            }
+
             _studentRepository.Update(student);
             await _studentRepository.SaveChangesAsync();
+
             return true;
         }
 
@@ -77,10 +131,6 @@ namespace Graduation_Project.Services
                 Skills = student.StudentSkills.Select(x => x.Skill.Name).ToList(),
                 Projects = student.Projects.OrderByDescending(x => x.CreatedAt).ToList()
             };
-        }
-        public async Task<StudentProfile?> GetFullStudentProfileByIdAsync(int studentId)
-        {
-            return await _studentRepository.GetFullStudentProfileByIdAsync(studentId);
         }
     }
 }

@@ -1,24 +1,37 @@
 ﻿@model GraduationProject.Models.Project
 
 @{
-    ViewData["Title"] = "Project Details";
+    ViewData["Title"] = "Proje Detayları";
 }
 
-<h2 class="mb-4">Project Details</h2>
+<h2 class="mb-4">Proje Detayları</h2>
 
 <div class="card">
     <div class="card-body">
         <h3>@Model.Title</h3>
-        <p><strong>Description:</strong> @Model.Description</p>
-        <p><strong>Repository:</strong> @Model.RepositoryUrl</p>
-        <p><strong>Demo:</strong> @Model.DemoUrl</p>
-        <p><strong>Evaluation Status:</strong> @Model.EvaluationStatus</p>
 
-        @if (Model.ProjectEvaluation != null)
+        <p><strong>Açıklama:</strong> @Model.Description</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.RepositoryUrl))
         {
-            <hr />
-            <h4>Evaluation Result</h4>
-            <p><strong>Score:</strong> @Model.ProjectEvaluation.Score</p>
+            <p>
+                <strong>Repository:</strong>
+                <a href="@Model.RepositoryUrl" target="_blank">@Model.RepositoryUrl</a>
+            </p>
         }
+
+        @if (!string.IsNullOrWhiteSpace(Model.DemoUrl))
+        {
+            <p>
+                <strong>Demo:</strong>
+                <a href="@Model.DemoUrl" target="_blank">@Model.DemoUrl</a>
+            </p>
+        }
+
+        <p><strong>Değerlendirme Durumu:</strong> @Model.EvaluationStatus</p>
     </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
 </div>

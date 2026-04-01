@@ -37,5 +37,7 @@ namespace Graduation_Project.DTOs.Student
 
         [Phone]
         public string? PhoneNumber { get; set; }
+
+        public string? SkillsText { get; set; }
     }
 }

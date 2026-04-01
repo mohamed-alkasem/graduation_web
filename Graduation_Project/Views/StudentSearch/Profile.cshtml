@@ -1,0 +1,103 @@
+﻿@model GraduationProject.Models.StudentProfile
+
+@{
+    ViewData["Title"] = "Öğrenci Profili";
+}
+
+<h2 class="mb-4">Öğrenci Profili</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h3>@Model.User?.FullName</h3>
+        <p><strong>Email:</strong> @Model.User?.Email</p>
+        <p><strong>Phone:</strong> @Model.User?.PhoneNumber</p>
+        <p><strong>University:</strong> @Model.University</p>
+        <p><strong>Faculty:</strong> @Model.Faculty</p>
+        <p><strong>Major:</strong> @Model.Major</p>
+        <p><strong>Academic Year:</strong> @Model.AcademicYear</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Bio))
+        {
+            <p><strong>Bio:</strong> @Model.Bio</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+        {
+            <p><strong>LinkedIn:</strong> <a href="@Model.LinkedInUrl" target="_blank">@Model.LinkedInUrl</a></p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
+        {
+            <p><strong>GitHub:</strong> <a href="@Model.GitHubUrl" target="_blank">@Model.GitHubUrl</a></p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+        {
+            <p><strong>Portfolio:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Yetenekler</strong>
+    </div>
+    <div class="card-body">
+        @if (Model.StudentSkills.Any())
+        {
+            <ul class="mb-0">
+                @foreach (var skill in Model.StudentSkills)
+                {
+                    <li>@skill.Skill.Name</li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="mb-0">Yetenek bulunamadı.</p>
+        }
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>Projeler</strong>
+    </div>
+    <div class="card-body">
+        @if (Model.Projects.Any())
+        {
+            @foreach (var project in Model.Projects)
+            {
+                <div class="border rounded p-3 mb-3">
+                    <h5>@project.Title</h5>
+                    <p>@project.Description</p>
+
+                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
+                    {
+                        <p><strong>Repository:</strong> <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a></p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
+                    {
+                        <p><strong>Demo:</strong> <a href="@project.DemoUrl" target="_blank">@project.DemoUrl</a></p>
+                    }
+
+                    @if (project.ProjectEvaluation != null)
+                    {
+                        <hr />
+                        <p><strong>Skor:</strong> @project.ProjectEvaluation.Score</p>
+                        <p><strong>Güçlü Yönler:</strong> @project.ProjectEvaluation.StrengthPoints</p>
+                        <p><strong>Zayıf Yönler:</strong> @project.ProjectEvaluation.WeaknessPoints</p>
+                        <p><strong>Geliştirme Önerileri:</strong> @project.ProjectEvaluation.ImprovementSuggestions</p>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <p class="mb-0">Proje bulunamadı.</p>
+        }
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>

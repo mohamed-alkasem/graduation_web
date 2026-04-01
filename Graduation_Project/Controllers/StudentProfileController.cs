@@ -37,7 +37,8 @@ namespace Graduation_Project.Controllers
                 Bio = student.Bio,
                 LinkedInUrl = student.LinkedInUrl,
                 GitHubUrl = student.GitHubUrl,
-                PortfolioUrl = student.PortfolioUrl
+                PortfolioUrl = student.PortfolioUrl,
+                SkillsText = string.Join(", ", student.StudentSkills.Select(x => x.Skill.Name))
             };
 
             return View(dto);

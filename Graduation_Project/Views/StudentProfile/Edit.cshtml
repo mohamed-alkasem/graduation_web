@@ -1,10 +1,10 @@
 ﻿@model Graduation_Project.DTOs.Student.UpdateStudentProfileDto
 
 @{
-    ViewData["Title"] = "Edit Student Profile";
+    ViewData["Title"] = "Öğrenci Profilini Düzenle";
 }
 
-<h2 class="mb-4">Edit Student Profile</h2>
+<h2 class="mb-4">Öğrenci Profilini Düzenle</h2>
 
 <div class="row">
     <div class="col-md-8">
@@ -14,68 +14,78 @@
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="FullName" class="form-label"></label>
+                <label asp-for="FullName" class="form-label">Ad Soyad</label>
                 <input asp-for="FullName" class="form-control" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="PhoneNumber" class="form-label"></label>
+                <label asp-for="PhoneNumber" class="form-label">Telefon Numarası</label>
                 <input asp-for="PhoneNumber" class="form-control" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="University" class="form-label"></label>
+                <label asp-for="University" class="form-label">Üniversite</label>
                 <input asp-for="University" class="form-control" />
                 <span asp-validation-for="University" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Faculty" class="form-label"></label>
+                <label asp-for="Faculty" class="form-label">Fakülte</label>
                 <input asp-for="Faculty" class="form-control" />
                 <span asp-validation-for="Faculty" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Major" class="form-label"></label>
+                <label asp-for="Major" class="form-label">Bölüm</label>
                 <input asp-for="Major" class="form-control" />
                 <span asp-validation-for="Major" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="AcademicYear" class="form-label"></label>
+                <label asp-for="AcademicYear" class="form-label">Sınıf / Akademik Yıl</label>
                 <input asp-for="AcademicYear" class="form-control" />
                 <span asp-validation-for="AcademicYear" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Bio" class="form-label"></label>
+                <label asp-for="Bio" class="form-label">Hakkımda</label>
                 <textarea asp-for="Bio" class="form-control" rows="4"></textarea>
                 <span asp-validation-for="Bio" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="LinkedInUrl" class="form-label"></label>
+                <label asp-for="SkillsText" class="form-label">Yetenekler</label>
+                <textarea asp-for="SkillsText"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Örn: C#, ASP.NET Core, SQL, Git"></textarea>
+                <span asp-validation-for="SkillsText" class="text-danger"></span>
+                <div class="form-text">Yetenekleri virgülle ayırarak yazınız.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LinkedInUrl" class="form-label">LinkedIn</label>
                 <input asp-for="LinkedInUrl" class="form-control" />
                 <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="GitHubUrl" class="form-label"></label>
+                <label asp-for="GitHubUrl" class="form-label">GitHub</label>
                 <input asp-for="GitHubUrl" class="form-control" />
                 <span asp-validation-for="GitHubUrl" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="PortfolioUrl" class="form-label"></label>
+                <label asp-for="PortfolioUrl" class="form-label">Portfolyo</label>
                 <input asp-for="PortfolioUrl" class="form-control" />
                 <span asp-validation-for="PortfolioUrl" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Save Changes</button>
-            <a asp-action="PreviewCv" class="btn btn-outline-secondary ms-2">Preview CV</a>
-            <a asp-action="DownloadCv" class="btn btn-success ms-2">Download CV PDF</a>
+            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            <a asp-action="PreviewCv" class="btn btn-outline-secondary ms-2">CV Önizleme</a>
+            <a asp-action="DownloadCv" class="btn btn-success ms-2">CV PDF İndir</a>
         </form>
     </div>
 </div>

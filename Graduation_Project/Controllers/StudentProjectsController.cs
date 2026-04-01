@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Graduation_Project.DTOs.Project;
 using Graduation_Project.Services.Interfaces;
+using GraduationProject.DTOs.Project;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -68,12 +69,12 @@ namespace Graduation_Project.Controllers
             try
             {
                 await _projectService.EvaluateProjectAsync(projectId);
-                TempData["SuccessMessage"] = "تمت إضافة المشروع وتقييمه بنجاح.";
+                TempData["SuccessMessage"] = "Proje başarıyla eklendi ve değerlendirildi.";
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error while evaluating project after creation. ProjectId: {ProjectId}", projectId);
-                TempData["WarningMessage"] = "تمت إضافة المشروع لكن فشل التقييم التلقائي.";
+                TempData["WarningMessage"] = "Proje eklendi ancak otomatik değerlendirme başarısız oldu.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -81,20 +82,114 @@ namespace Graduation_Project.Controllers
 
         public async Task<IActionResult> Details(int id)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
             var project = await _projectService.GetProjectDetailsAsync(id);
             if (project is null) return NotFound();
 
+            if (project.StudentProfileId != student.Id)
+                return Forbid();
+
             return View(project);
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
+            var project = await _projectService.GetProjectDetailsAsync(id);
+            if (project is null) return NotFound();
+
+            if (project.StudentProfileId != student.Id)
+                return Forbid();
+
+            var dto = new UpdateProjectDto
+            {
+                Id = project.Id,
+                Title = project.Title,
+                Description = project.Description,
+                RepositoryUrl = project.RepositoryUrl,
+                DemoUrl = project.DemoUrl
+            };
+
+            return View(dto);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(UpdateProjectDto dto)
+        {
+            if (!ModelState.IsValid)
+                return View(dto);
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
+            var project = await _projectService.GetProjectDetailsAsync(dto.Id);
+            if (project is null) return NotFound();
+
+            if (project.StudentProfileId != student.Id)
+                return Forbid();
+
+            await _projectService.UpdateProjectAsync(dto);
+
+            TempData["SuccessMessage"] = "Proje başarıyla güncellendi.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
+            var project = await _projectService.GetProjectDetailsAsync(id);
+            if (project is null) return NotFound();
+
+            if (project.StudentProfileId != student.Id)
+                return Forbid();
+
+            await _projectService.DeleteProjectAsync(id);
+
+            TempData["SuccessMessage"] = "Proje başarıyla silindi.";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Evaluate(int id)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var student = await _studentService.GetByUserIdAsync(userId);
+            if (student is null) return NotFound();
+
+            var project = await _projectService.GetProjectDetailsAsync(id);
+            if (project is null) return NotFound();
+
+            if (project.StudentProfileId != student.Id)
+                return Forbid();
+
             try
             {
                 await _projectService.EvaluateProjectAsync(id);
-                TempData["SuccessMessage"] = "تم التقييم بنجاح.";
+                TempData["SuccessMessage"] = "Proje başarıyla değerlendirildi.";
             }
             catch (Exception ex)
             {

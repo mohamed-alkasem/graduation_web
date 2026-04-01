@@ -61,6 +61,7 @@ builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<ICvTextExtractorService, CvTextExtractorService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
+builder.Services.AddScoped<ISkillRepository, SkillRepository>();
 
 var app = builder.Build();
 

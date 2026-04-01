@@ -1,27 +1,48 @@
 ﻿@model IEnumerable<GraduationProject.Models.Project>
 
 @{
-    ViewData["Title"] = "My Projects";
+    ViewData["Title"] = "Projelerim";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Projects</h2>
-    <a asp-action="Create" class="btn btn-success">Add New Project</a>
+    <h2>Projelerim</h2>
+    <a asp-action="Create" class="btn btn-success">Yeni Proje Ekle</a>
 </div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["WarningMessage"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["WarningMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No projects found.</div>
+    <div class="alert alert-info">Henüz proje eklenmedi.</div>
 }
 else
 {
     <table class="table table-bordered table-striped">
         <thead>
             <tr>
-                <th>Title</th>
-                <th>Evaluation Status</th>
-                <th>Created At</th>
-                <th style="width:220px;">Actions</th>
+                <th>Başlık</th>
+                <th>Değerlendirme Durumu</th>
+                <th>Oluşturulma Tarihi</th>
+                <th style="width: 320px;">İşlemler</th>
             </tr>
         </thead>
         <tbody>
@@ -32,11 +53,23 @@ else
                     <td>@item.EvaluationStatus</td>
                     <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
                     <td>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">
+                            Detaylar
+                        </a>
+
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
+                            Düzenle
+                        </a>
 
                         <form asp-action="Evaluate" asp-route-id="@item.Id" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-warning">Evaluate</button>
+                            <button type="submit" class="btn btn-sm btn-secondary">Değerlendir</button>
+                        </form>
+
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu projeyi silmek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                         </form>
                     </td>
                 </tr>
