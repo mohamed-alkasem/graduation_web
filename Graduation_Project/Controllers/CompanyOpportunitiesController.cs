@@ -89,12 +89,25 @@ namespace Graduation_Project.Controllers
             if (opportunity.CompanyProfileId != company.Id)
                 return Forbid();
 
-            return View(opportunity);
+            var dto = new UpdateOpportunityDto
+            {
+                Id = opportunity.Id,
+                CompanyProfileId = opportunity.CompanyProfileId,
+                Title = opportunity.Title,
+                Description = opportunity.Description,
+                Type = opportunity.Type,
+                RequiredSkills = opportunity.RequiredSkills,
+                Requirements = opportunity.Requirements,
+                Deadline = opportunity.Deadline,
+                IsActive = opportunity.IsActive
+            };
+
+            return View(dto);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Opportunity model)
+        public async Task<IActionResult> Edit(UpdateOpportunityDto model)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -121,7 +134,7 @@ namespace Graduation_Project.Controllers
 
             await _opportunityService.UpdateAsync(existingOpportunity);
 
-            TempData["SuccessMessage"] = "تم تعديل الفرصة بنجاح.";
+            TempData["SuccessMessage"] = "Fırsat başarıyla güncellendi.";
             return RedirectToAction(nameof(Index));
         }
 

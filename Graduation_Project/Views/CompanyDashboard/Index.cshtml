@@ -1,4 +1,4 @@
-﻿@model IEnumerable<GraduationProject.Models.Opportunity>
+﻿@* @model IEnumerable<GraduationProject.Models.Opportunity>
 
 @{
     ViewData["Title"] = "My Opportunities";
@@ -57,4 +57,16 @@ else
             }
         </tbody>
     </table>
+} *@
+
+@model GraduationProject.ViewModels.Dashboard.CompanyDashboardViewModel
+
+@{
+    ViewData["Title"] = "Şirket Paneli";
 }
+
+<h2 class="mb-4">Şirket Paneli</h2>
+
+<div class="alert alert-success">
+    Dashboard sayfası çalışıyor.
+</div>
