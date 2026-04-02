@@ -8,5 +8,7 @@ namespace GraduationProject.Repositories.Interfaces
         Task<Application?> GetByStudentAndOpportunityAsync(int studentId, int opportunityId);
         Task<IEnumerable<Application>> GetApplicationsForOpportunityAsync(int opportunityId);
         Task<IEnumerable<Application>> FilterApplicantsAsync(int opportunityId, ApplicantFilterDto filter);
+        Task<Application?> GetByIdWithDetailsAsync(int applicationId);
+        Task<Application?> GetLatestApplicationForCompanyAndStudentAsync(int studentId, string companyUserId);
     }
 }

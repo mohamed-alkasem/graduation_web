@@ -1,15 +1,31 @@
 ﻿@model IEnumerable<GraduationProject.Models.Message>
 
+@using System.Security.Claims
+
 @{
     ViewData["Title"] = "Mesajlar";
+
     var applicationId = (int)ViewBag.ApplicationId;
-    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+    var isBlindApplication = (bool)(ViewBag.IsBlindApplication ?? false);
+    var isIdentityRevealed = (bool)(ViewBag.IsIdentityRevealed ?? false);
+    var isStudentOwner = (bool)(ViewBag.IsStudentOwner ?? false);
 }
 
-<div class="page-card mb-4">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2 class="section-title mb-0">Mesajlar</h2>
-        <a asp-controller="Messages" asp-action="Index" class="btn btn-outline-light btn-sm">Tüm Konuşmalar</a>
+<div class="page-header mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h2 class="page-title mb-1">Mesajlar</h2>
+            <p class="text-muted mb-0">Başvuruya bağlı konuşma alanı</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Messages" asp-action="Index" class="btn btn-outline-light btn-icon-text">
+                <i class="mdi mdi-format-list-bulleted"></i>
+                Tüm Konuşmalar
+            </a>
+        </div>
     </div>
 </div>
 
@@ -23,70 +39,257 @@
     <div class="alert alert-danger app-alert">@TempData["ErrorMessage"]</div>
 }
 
-<div class="page-card">
-    <div id="chatBox" class="chat-box mb-4">
-        @if (!Model.Any())
-        {
-            <div class="text-muted">Henüz mesaj yok.</div>
-        }
-        else
-        {
-            @foreach (var message in Model)
-            {
-                var isMine = message.SenderUserId == currentUserId;
+@if (isBlindApplication && !isIdentityRevealed)
+{
+    <div class="card mb-4 border-warning conversation-info-card">
+        <div class="card-body">
+            <div class="d-flex align-items-start gap-3">
+                <div class="conversation-info-icon">
+                    <i class="mdi mdi-incognito"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h5 class="mb-2 text-warning">Anonim Başvuru</h5>
 
-                <div class="d-flex mb-3 @(isMine ? "justify-content-end" : "justify-content-start")">
-                    <div class="chat-bubble @(isMine ? "chat-bubble-mine" : "chat-bubble-other")">
-                        <div class="small text-muted mb-1">
-                            @(isMine ? "Siz" : (message.SenderUser?.FullName ?? "Kullanıcı"))
-                        </div>
-                        <div>@message.Content</div>
-                        <div class="small text-muted mt-2 text-end">
-                            @message.CreatedAt.ToString("yyyy-MM-dd HH:mm")
-                        </div>
+                    @if (isStudentOwner)
+                    {
+                        <p class="mb-3 text-muted">
+                            Bu başvuru anonim olarak yapılmıştır. Şirketin kimlik bilgilerinizi görebilmesi için aşağıdaki butonu kullanabilirsiniz.
+                        </p>
+
+                        <form asp-action="RevealIdentity" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="applicationId" value="@applicationId" />
+                            <button type="submit" class="btn btn-warning btn-icon-text">
+                                <i class="mdi mdi-account-check-outline"></i>
+                                Bilgilerimi Göster
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="mb-0 text-muted">
+                            Aday henüz kimlik bilgilerini paylaşmadı. Bu konuşmada aday bilgileri anonim olarak gösterilmektedir.
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card conversation-card">
+    <div class="card-body">
+        <div id="chatBox" class="chat-box mb-4">
+            @if (!Model.Any())
+            {
+                <div class="empty-chat-state text-center py-5">
+                    <div class="empty-chat-icon mb-3">
+                        <i class="mdi mdi-message-text-outline"></i>
                     </div>
+                    <h5 class="text-white mb-2">Henüz mesaj yok</h5>
+                    <p class="text-muted mb-0">İlk mesajı göndererek konuşmayı başlatabilirsiniz.</p>
                 </div>
             }
-        }
-    </div>
+            else
+            {
+                @foreach (var message in Model)
+                {
+                    var isMine = message.SenderUserId == currentUserId;
 
-    <form asp-action="Send" method="post">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="applicationId" value="@applicationId" />
+                    var senderName = isMine
+                    ? "Siz"
+                    : (isBlindApplication && !isIdentityRevealed && !isStudentOwner
+                    ? "Anonim Aday"
+                    : (message.SenderUser?.FullName ?? "Kullanıcı"));
 
-        <div class="mb-3">
-            <label class="form-label">Mesajınız</label>
-            <textarea id="messageInput" name="content" class="form-control" rows="4" placeholder="Mesajınızı yazın..."></textarea>
+                    <div class="d-flex mb-3 @(isMine ? "justify-content-end" : "justify-content-start")">
+                        <div class="chat-message-wrapper @(isMine ? "mine" : "other")">
+                            <div class="chat-message-meta">
+                                <span class="chat-sender-name">@senderName</span>
+                                <span class="chat-date">@message.CreatedAt.ToString("yyyy-MM-dd HH:mm")</span>
+                            </div>
+
+                            <div class="chat-bubble @(isMine ? "chat-bubble-mine" : "chat-bubble-other")">
+                                @message.Content
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
         </div>
 
-        <button type="submit" class="btn btn-primary">Mesaj Gönder</button>
-    </form>
+        <form asp-action="Send" method="post" class="message-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="applicationId" value="@applicationId" />
+
+            <div class="mb-3">
+                <label class="form-label text-light">Mesajınız</label>
+                <textarea id="messageInput"
+                          name="content"
+                          class="form-control conversation-textarea"
+                          rows="4"
+                          placeholder="Mesajınızı yazın..."></textarea>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary btn-icon-text">
+                    <i class="mdi mdi-send"></i>
+                    Mesaj Gönder
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <style>
+    .page-title {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.65rem;
+    }
+
+    .conversation-card,
+    .conversation-info-card {
+        background: #191c24;
+        border: 1px solid rgba(255,255,255,.06);
+        box-shadow: 0 0 20px rgba(0,0,0,.15);
+    }
+
+    .conversation-info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255, 193, 7, .12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffc107;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+    }
+
     .chat-box {
-        max-height: 500px;
+        max-height: 520px;
         overflow-y: auto;
         padding-right: 4px;
     }
 
+        .chat-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,.12);
+            border-radius: 8px;
+        }
+
+    .chat-message-wrapper {
+        max-width: 78%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .chat-message-wrapper.mine {
+            align-items: flex-end;
+        }
+
+        .chat-message-wrapper.other {
+            align-items: flex-start;
+        }
+
+    .chat-message-meta {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 6px;
+        padding: 0 4px;
+    }
+
+    .chat-sender-name {
+        font-size: .82rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .chat-date {
+        font-size: .72rem;
+        color: #8c92a8;
+    }
+
     .chat-bubble {
-        max-width: 75%;
+        width: fit-content;
+        max-width: 100%;
         padding: 14px 16px;
-        border-radius: 14px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        border-radius: 16px;
+        line-height: 1.6;
         word-break: break-word;
+        box-shadow: 0 2px 10px rgba(0,0,0,.16);
     }
 
     .chat-bubble-mine {
-        background: #4b49ac;
+        background: linear-gradient(135deg, #4b49ac, #625df5);
         color: #fff;
+        border-top-right-radius: 6px;
     }
 
     .chat-bubble-other {
-        background: #191c24;
+        background: #11141b;
         color: #f5f5f5;
         border: 1px solid rgba(255,255,255,.08);
+        border-top-left-radius: 6px;
+    }
+
+    .conversation-textarea {
+        background: #0f1117;
+        border: 1px solid rgba(255,255,255,.08);
+        color: #fff;
+        resize: none;
+    }
+
+        .conversation-textarea:focus {
+            background: #0f1117;
+            color: #fff;
+            border-color: #4b49ac;
+            box-shadow: 0 0 0 .15rem rgba(75,73,172,.2);
+        }
+
+        .conversation-textarea::placeholder {
+            color: #8f96ac;
+        }
+
+    .empty-chat-state {
+        border: 1px dashed rgba(255,255,255,.08);
+        border-radius: 16px;
+        background: rgba(255,255,255,.015);
+    }
+
+    .empty-chat-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        margin-inline: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(75, 73, 172, .14);
+        color: #7a78ff;
+        font-size: 1.8rem;
+    }
+
+    @@media (max-width: 767.98px) {
+        .page-title {
+            font-size: 1.35rem;
+        }
+
+        .chat-message-wrapper {
+            max-width: 92%;
+        }
+
+        .chat-message-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
     }
 </style>
 
@@ -98,7 +301,9 @@
         const chatBox = document.getElementById("chatBox");
 
         function scrollChatToBottom() {
-            chatBox.scrollTop = chatBox.scrollHeight;
+            if (chatBox) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
         }
 
         function appendMessage(data) {
@@ -107,16 +312,30 @@
             const wrapper = document.createElement("div");
             wrapper.className = `d-flex mb-3 ${isMine ? "justify-content-end" : "justify-content-start"}`;
 
+            const messageWrapper = document.createElement("div");
+            messageWrapper.className = `chat-message-wrapper ${isMine ? "mine" : "other"}`;
+
+            const meta = document.createElement("div");
+            meta.className = "chat-message-meta";
+
+            const sender = document.createElement("span");
+            sender.className = "chat-sender-name";
+            sender.textContent = isMine ? "Siz" : "Karşı taraf";
+
+            const date = document.createElement("span");
+            date.className = "chat-date";
+            date.textContent = data.createdAt;
+
+            meta.appendChild(sender);
+            meta.appendChild(date);
+
             const bubble = document.createElement("div");
             bubble.className = `chat-bubble ${isMine ? "chat-bubble-mine" : "chat-bubble-other"}`;
+            bubble.textContent = data.content;
 
-            bubble.innerHTML = `
-                <div class="small text-muted mb-1">${isMine ? "Siz" : "Karşı taraf"}</div>
-                <div>${data.content}</div>
-                <div class="small text-muted mt-2 text-end">${data.createdAt}</div>
-            `;
-
-            wrapper.appendChild(bubble);
+            messageWrapper.appendChild(meta);
+            messageWrapper.appendChild(bubble);
+            wrapper.appendChild(messageWrapper);
             chatBox.appendChild(wrapper);
 
             scrollChatToBottom();

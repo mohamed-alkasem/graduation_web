@@ -1,7 +1,6 @@
 ﻿using GraduationProject.DTOs.Application;
 using Graduation_Project.DTOs.Company;
 using Graduation_Project.Models;
-using GraduationProject.DTOs.Application;
 using GraduationProject.Models;
 
 namespace Graduation_Project.Services.Interfaces
@@ -13,5 +12,8 @@ namespace Graduation_Project.Services.Interfaces
         Task<IEnumerable<Application>> FilterApplicantsAsync(int opportunityId, ApplicantFilterDto filter);
         Task UpdateApplicationStatusAsync(int applicationId, ApplicationStatus status);
         Task<Application?> GetByIdAsync(int applicationId);
+        Task<Application?> GetByIdWithDetailsAsync(int applicationId);
+        Task<int?> GetConversationApplicationIdAsync(int studentId, string companyUserId);
+        Task RevealIdentityAsync(int applicationId, string studentUserId);
     }
 }

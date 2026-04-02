@@ -1,22 +1,27 @@
 ﻿using Graduation_Project.DTOs.Student;
 using Graduation_Project.Repositories.Interfaces;
+using Graduation_Project.Services.Interfaces;
 using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 [Authorize(Roles = "Company")]
 public class StudentSearchController : Controller
 {
     private readonly IStudentRepository _studentRepository;
     private readonly INotificationService _notificationService;
+    private readonly IApplicationService _applicationService;
 
     public StudentSearchController(
         IStudentRepository studentRepository,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        IApplicationService applicationService)
     {
         _studentRepository = studentRepository;
         _notificationService = notificationService;
+        _applicationService = applicationService;
     }
 
     public async Task<IActionResult> Index(StudentSearchFilterDto filter)
@@ -74,9 +79,18 @@ public class StudentSearchController : Controller
     public async Task<IActionResult> Profile(int id)
     {
         var student = await _studentRepository.GetFullStudentProfileByIdAsync(id);
-        if (student is null)
-            return NotFound();
+        if (student is null) return NotFound();
 
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int? conversationApplicationId = null;
+
+        if (!string.IsNullOrWhiteSpace(currentUserId))
+        {
+            conversationApplicationId = await _applicationService
+                .GetConversationApplicationIdAsync(id, currentUserId);
+        }
+
+        ViewBag.ConversationApplicationId = conversationApplicationId;
         return View(student);
     }
 
@@ -85,8 +99,7 @@ public class StudentSearchController : Controller
     public async Task<IActionResult> SendNotification(int studentId)
     {
         var student = await _studentRepository.GetByIdAsync(studentId);
-        if (student is null)
-            return NotFound();
+        if (student is null) return NotFound();
 
         await _notificationService.CreateAsync(
             student.UserId,

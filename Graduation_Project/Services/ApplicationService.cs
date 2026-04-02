@@ -109,5 +109,47 @@ namespace Graduation_Project.Services
         {
             return await _applicationRepository.GetByIdAsync(applicationId);
         }
+
+        public async Task<Application?> GetByIdWithDetailsAsync(int applicationId)
+{
+    return await _applicationRepository.GetByIdWithDetailsAsync(applicationId);
+}
+
+public async Task<int?> GetConversationApplicationIdAsync(int studentId, string companyUserId)
+{
+    var application = await _applicationRepository
+        .GetLatestApplicationForCompanyAndStudentAsync(studentId, companyUserId);
+
+    if (application is null)
+        return null;
+
+    return application.Id;
+}
+
+
+public async Task RevealIdentityAsync(int applicationId, string studentUserId)
+{
+    var application = await _applicationRepository.GetByIdWithDetailsAsync(applicationId);
+    if (application is null)
+        return;
+
+    if (!application.IsBlindApplication || application.IsIdentityRevealed)
+        return;
+
+    if (application.StudentProfile.UserId != studentUserId)
+        return;
+
+    application.IsIdentityRevealed = true;
+    application.UpdatedAt = DateTime.UtcNow;
+
+    _applicationRepository.Update(application);
+    await _applicationRepository.SaveChangesAsync();
+
+    await _notificationService.CreateAsync(
+        application.Opportunity.CompanyProfile.UserId,
+        "Aday Bilgileri Açıldı",
+        "Anonim aday kimlik bilgilerini görüntülemeye açtı.",
+        NotificationType.General);
+}
     }
 }

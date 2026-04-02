@@ -16,5 +16,6 @@ namespace GraduationProject.Models
         public bool IsBlindApplication { get; set; } = false;
 
         public ApplicationStatus Status { get; set; } = ApplicationStatus.Pending;
+        public bool IsIdentityRevealed { get; set; } = false;
     }
 }

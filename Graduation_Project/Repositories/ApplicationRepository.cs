@@ -72,5 +72,31 @@ namespace Graduation_Project.Repositories
 
             return await query.ToListAsync();
         }
+
+        public async Task<Application?> GetByIdWithDetailsAsync(int applicationId)
+        {
+            return await _context.Applications
+                .Include(a => a.StudentProfile)
+                    .ThenInclude(s => s.User)
+                .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.CompanyProfile)
+                        .ThenInclude(c => c.User)
+                .FirstOrDefaultAsync(a => a.Id == applicationId);
+        }
+
+        public async Task<Application?> GetLatestApplicationForCompanyAndStudentAsync(int studentId, string companyUserId)
+        {
+            return await _context.Applications
+                .Include(a => a.StudentProfile)
+                    .ThenInclude(s => s.User)
+                .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.CompanyProfile)
+                        .ThenInclude(c => c.User)
+                .Where(a =>
+                    a.StudentProfileId == studentId &&
+                    a.Opportunity.CompanyProfile.UserId == companyUserId)
+                .OrderByDescending(a => a.CreatedAt)
+                .FirstOrDefaultAsync();
+        }
     }
 }

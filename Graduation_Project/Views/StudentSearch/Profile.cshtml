@@ -2,104 +2,399 @@
 
 @{
     ViewData["Title"] = "Öğrenci Profili";
+    var conversationApplicationId = ViewBag.ConversationApplicationId as int?;
 }
 
-<div class="page-card mb-4">
-    <h2 class="section-title mb-0">Ogrenci Profili</h2>
-</div>
+<div class="page-header mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h2 class="page-title mb-1">Öğrenci Profili</h2>
+            <p class="text-muted mb-0">Öğrencinin profil bilgileri, yetenekleri ve projeleri</p>
+        </div>
 
-<div class="card mb-4">
-    <div class="card-body">
-        <h3>@Model.User?.FullName</h3>
-        <p><strong>E-posta:</strong> @Model.User?.Email</p>
-        <p><strong>Telefon:</strong> @Model.User?.PhoneNumber</p>
-        <p><strong>Universite:</strong> @Model.University</p>
-        <p><strong>Fakulte:</strong> @Model.Faculty</p>
-        <p><strong>Bolum:</strong> @Model.Major</p>
-        <p><strong>Akademik Yil:</strong> @Model.AcademicYear</p>
-
-        @if (!string.IsNullOrWhiteSpace(Model.Bio))
-        {
-            <p><strong>Biyografi:</strong> @Model.Bio</p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
-        {
-            <p><strong>LinkedIn:</strong> <a href="@Model.LinkedInUrl" target="_blank">@Model.LinkedInUrl</a></p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
-        {
-            <p><strong>GitHub:</strong> <a href="@Model.GitHubUrl" target="_blank">@Model.GitHubUrl</a></p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
-        {
-            <p><strong>Portfolyo:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
-        }
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong>Yetenekler</strong>
-    </div>
-    <div class="card-body">
-        @if (Model.StudentSkills.Any())
-        {
-            <ul class="mb-0">
-                @foreach (var skill in Model.StudentSkills)
-                {
-                    <li>@skill.Skill.Name</li>
-                }
-            </ul>
-        }
-        else
-        {
-            <p class="mb-0">Yetenek bulunamadı.</p>
-        }
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong>Projeler</strong>
-    </div>
-    <div class="card-body">
-        @if (Model.Projects.Any())
-        {
-            @foreach (var project in Model.Projects)
+        <div class="d-flex gap-2">
+            @if (conversationApplicationId.HasValue)
             {
-                <div class="border rounded p-3 mb-3">
-                    <h5>@project.Title</h5>
-                    <p>@project.Description</p>
-
-                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
-                    {
-                        <p><strong>Depo:</strong> <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a></p>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
-                    {
-                        <p><strong>Demo:</strong> <a href="@project.DemoUrl" target="_blank">@project.DemoUrl</a></p>
-                    }
-
-                    @if (project.ProjectEvaluation != null)
-                    {
-                        <hr />
-                        <p><strong>Skor:</strong> @project.ProjectEvaluation.Score</p>
-                        <p><strong>Güçlü Yönler:</strong> @project.ProjectEvaluation.StrengthPoints</p>
-                        <p><strong>Zayıf Yönler:</strong> @project.ProjectEvaluation.WeaknessPoints</p>
-                        <p><strong>Geliştirme Önerileri:</strong> @project.ProjectEvaluation.ImprovementSuggestions</p>
-                    }
-                </div>
+                <a asp-controller="Messages"
+                   asp-action="Conversation"
+                   asp-route-applicationId="@conversationApplicationId.Value"
+                   class="btn btn-primary btn-icon-text">
+                    <i class="mdi mdi-message-text-outline"></i>
+                    Mesaj Gönder
+                </a>
             }
-        }
-        else
-        {
-            <p class="mb-0">Proje bulunamadı.</p>
-        }
+            else
+            {
+                <button type="button" class="btn btn-secondary btn-icon-text" disabled>
+                    <i class="mdi mdi-message-off-outline"></i>
+                    Mesaj Gönderilemez
+                </button>
+            }
+
+            <a asp-action="Index" class="btn btn-outline-light btn-icon-text">
+                <i class="mdi mdi-arrow-left"></i>
+                Geri Dön
+            </a>
+        </div>
     </div>
 </div>
 
-<a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+<div class="row">
+    <div class="col-xl-4 col-lg-5 mb-4">
+        <div class="card profile-card h-100">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="profile-avatar mx-auto mb-3">
+                        <span>@(string.IsNullOrWhiteSpace(Model.User?.FullName) ? "O" : Model.User.FullName.Substring(0, 1).ToUpper())</span>
+                    </div>
+                    <h3 class="mb-1 text-white">@Model.User?.FullName</h3>
+                    <div class="text-muted">@Model.Major</div>
+                </div>
+
+                <div class="profile-info-list">
+                    <div class="profile-info-item">
+                        <span class="label">E-posta</span>
+                        <span class="value">@Model.User?.Email</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span class="label">Telefon</span>
+                        <span class="value">@Model.User?.PhoneNumber</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span class="label">Üniversite</span>
+                        <span class="value">@Model.University</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span class="label">Fakülte</span>
+                        <span class="value">@Model.Faculty</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span class="label">Bölüm</span>
+                        <span class="value">@Model.Major</span>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span class="label">Akademik Yıl</span>
+                        <span class="value">@Model.AcademicYear</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                {
+                    <hr class="profile-divider" />
+                    <div>
+                        <h5 class="section-subtitle">Biyografi</h5>
+                        <p class="text-muted mb-0">@Model.Bio</p>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl) ||
+                                !string.IsNullOrWhiteSpace(Model.GitHubUrl) ||
+                                !string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                {
+                    <hr class="profile-divider" />
+                    <div>
+                        <h5 class="section-subtitle">Bağlantılar</h5>
+
+                        <div class="d-flex flex-column gap-2">
+                            @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+                            {
+                                <a href="@Model.LinkedInUrl" target="_blank" class="profile-link">
+                                    <i class="mdi mdi-linkedin"></i>
+                                    LinkedIn Profili
+                                </a>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
+                            {
+                                <a href="@Model.GitHubUrl" target="_blank" class="profile-link">
+                                    <i class="mdi mdi-github-circle"></i>
+                                    GitHub Profili
+                                </a>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                            {
+                                <a href="@Model.PortfolioUrl" target="_blank" class="profile-link">
+                                    <i class="mdi mdi-web"></i>
+                                    Portfolyo
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7">
+        <div class="card mb-4 info-card">
+            <div class="card-header border-0 pb-0">
+                <h4 class="card-title mb-0">Yetenekler</h4>
+            </div>
+            <div class="card-body">
+                @if (Model.StudentSkills != null && Model.StudentSkills.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var skill in Model.StudentSkills)
+                        {
+                            <span class="badge badge-soft-info px-3 py-2">@skill.Skill.Name</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state-text">Yetenek bulunamadı.</div>
+                }
+            </div>
+        </div>
+
+        <div class="card info-card">
+            <div class="card-header border-0 pb-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="card-title mb-0">Projeler</h4>
+                    <span class="badge badge-outline-light">@(Model.Projects?.Count ?? 0) Proje</span>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.Projects != null && Model.Projects.Any())
+                {
+                    @foreach (var project in Model.Projects.OrderByDescending(x => x.CreatedAt))
+                    {
+                        <div class="project-card mb-4">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-2 mb-3">
+                                <div>
+                                    <h5 class="project-title mb-1">@project.Title</h5>
+                                    <div class="small text-muted">Oluşturulma: @project.CreatedAt.ToString("yyyy-MM-dd")</div>
+                                </div>
+
+                                @if (project.ProjectEvaluation != null)
+                                {
+                                    <span class="badge badge-soft-success project-score-badge">
+                                        Skor: @project.ProjectEvaluation.Score
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-warning project-score-badge">
+                                        Henüz değerlendirilmedi
+                                    </span>
+                                }
+                            </div>
+
+                            <p class="project-description">@project.Description</p>
+
+                            @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl) ||
+                                                !string.IsNullOrWhiteSpace(project.DemoUrl))
+                            {
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
+                                    {
+                                        <a href="@project.RepositoryUrl" target="_blank" class="btn btn-outline-info btn-sm btn-icon-text">
+                                            <i class="mdi mdi-source-repository"></i>
+                                            Repository
+                                        </a>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
+                                    {
+                                        <a href="@project.DemoUrl" target="_blank" class="btn btn-outline-primary btn-sm btn-icon-text">
+                                            <i class="mdi mdi-open-in-new"></i>
+                                            Demo
+                                        </a>
+                                    }
+                                </div>
+                            }
+
+                            @if (project.ProjectEvaluation != null)
+                            {
+                                <div class="evaluation-box">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3 mb-md-0">
+                                            <h6 class="evaluation-title text-success">Güçlü Yönler</h6>
+                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.StrengthPoints</p>
+                                        </div>
+
+                                        <div class="col-md-4 mb-3 mb-md-0">
+                                            <h6 class="evaluation-title text-warning">Zayıf Yönler</h6>
+                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.WeaknessPoints</p>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <h6 class="evaluation-title text-info">Geliştirme Önerileri</h6>
+                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.ImprovementSuggestions</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state-text">Proje bulunamadı.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.65rem;
+    }
+
+    .profile-card,
+    .info-card {
+        background: #191c24;
+        border: 1px solid rgba(255,255,255,.06);
+        box-shadow: 0 0 20px rgba(0,0,0,.15);
+    }
+
+    .profile-avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4b49ac, #6c63ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(75, 73, 172, .35);
+    }
+
+    .profile-info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .profile-info-item {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 12px;
+        background: rgba(255,255,255,.02);
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,.04);
+    }
+
+        .profile-info-item .label {
+            font-size: .78rem;
+            color: #8f9bb3;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .profile-info-item .value {
+            color: #ffffff;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+    .profile-divider {
+        border-color: rgba(255,255,255,.08);
+        margin: 1.25rem 0;
+    }
+
+    .section-subtitle {
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: .75rem;
+    }
+
+    .profile-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #9ad0ff;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+        .profile-link:hover {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    .card-title {
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .project-card {
+        background: rgba(255,255,255,.02);
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+        .project-card:last-child {
+            margin-bottom: 0 !important;
+        }
+
+    .project-title {
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .project-description {
+        color: #c7cbe0;
+        line-height: 1.65;
+        margin-bottom: 1rem;
+    }
+
+    .project-score-badge {
+        font-size: .8rem;
+        align-self: flex-start;
+    }
+
+    .evaluation-box {
+        margin-top: 1rem;
+        padding: 16px;
+        background: #11141b;
+        border: 1px solid rgba(255,255,255,.06);
+        border-radius: 12px;
+    }
+
+    .evaluation-title {
+        font-size: .92rem;
+        font-weight: 700;
+        margin-bottom: .5rem;
+    }
+
+    .evaluation-text {
+        color: #d7d9e2;
+        line-height: 1.6;
+    }
+
+    .empty-state-text {
+        color: #9aa0b4;
+        padding: 8px 0;
+    }
+
+    .badge-outline-light {
+        border: 1px solid rgba(255,255,255,.15);
+        color: #d7d9e2;
+        background: transparent;
+    }
+
+    @@media (max-width: 767.98px) {
+        .page-title {
+            font-size: 1.35rem;
+        }
+
+        .project-card {
+            padding: 14px;
+        }
+    }
+</style>

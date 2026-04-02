@@ -107,6 +107,7 @@ namespace Graduation_Project.Controllers
             var student = await _studentService.GetFullStudentProfileByIdAsync(application.StudentProfileId);
             if (student is null)
                 return NotFound();
+            var hideIdentity = application.IsBlindApplication && !application.IsIdentityRevealed;
 
             var vm = new ApplicantProfileViewModel
             {
@@ -114,9 +115,10 @@ namespace Graduation_Project.Controllers
                 OpportunityId = application.OpportunityId,
                 IsBlindApplication = application.IsBlindApplication,
 
-                FullName = application.IsBlindApplication ? null : student.User?.FullName,
-                Email = application.IsBlindApplication ? null : student.User?.Email,
-                PhoneNumber = application.IsBlindApplication ? null : student.User?.PhoneNumber,
+
+                FullName = hideIdentity ? null : student.User?.FullName,
+                Email = hideIdentity ? null : student.User?.Email,
+                PhoneNumber = hideIdentity ? null : student.User?.PhoneNumber,
 
                 University = student.University,
                 Faculty = student.Faculty,

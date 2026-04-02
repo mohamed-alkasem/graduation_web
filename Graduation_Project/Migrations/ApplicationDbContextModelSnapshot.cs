@@ -40,6 +40,9 @@ namespace Graduation_Project.Migrations
                     b.Property<bool>("IsBlindApplication")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsIdentityRevealed")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("MatchPercentage")
                         .HasColumnType("decimal(18,2)");
 

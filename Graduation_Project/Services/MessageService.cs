@@ -35,42 +35,30 @@ namespace GraduationProject.Services
 
         public async Task<bool> CanAccessConversationAsync(int applicationId, string currentUserId)
         {
-            var application = await _applicationRepository.GetByIdAsync(applicationId);
+            var application = await _applicationRepository.GetByIdWithDetailsAsync(applicationId);
             if (application is null)
                 return false;
 
-            var student = await _studentRepository.GetByIdAsync(application.StudentProfileId);
-            if (student is null)
-                return false;
+            var companyUserId = application.Opportunity?.CompanyProfile?.UserId;
+            var studentUserId = application.StudentProfile?.UserId;
 
-            var applications = await _applicationRepository.GetApplicationsForOpportunityAsync(application.OpportunityId);
-            var fullApplication = applications.FirstOrDefault(a => a.Id == applicationId);
-            if (fullApplication is null)
+            if (string.IsNullOrWhiteSpace(companyUserId) || string.IsNullOrWhiteSpace(studentUserId))
                 return false;
-
-            var companyUserId = fullApplication.Opportunity.CompanyProfile.UserId;
-            var studentUserId = student.UserId;
 
             return currentUserId == studentUserId || currentUserId == companyUserId;
         }
 
         public async Task<bool> CanStartConversationAsync(int applicationId, string currentUserId)
         {
-            var application = await _applicationRepository.GetByIdAsync(applicationId);
+            var application = await _applicationRepository.GetByIdWithDetailsAsync(applicationId);
             if (application is null)
                 return false;
 
-            var student = await _studentRepository.GetByIdAsync(application.StudentProfileId);
-            if (student is null)
-                return false;
+            var companyUserId = application.Opportunity?.CompanyProfile?.UserId;
+            var studentUserId = application.StudentProfile?.UserId;
 
-            var applications = await _applicationRepository.GetApplicationsForOpportunityAsync(application.OpportunityId);
-            var fullApplication = applications.FirstOrDefault(a => a.Id == applicationId);
-            if (fullApplication is null)
+            if (string.IsNullOrWhiteSpace(companyUserId) || string.IsNullOrWhiteSpace(studentUserId))
                 return false;
-
-            var companyUserId = fullApplication.Opportunity.CompanyProfile.UserId;
-            var studentUserId = student.UserId;
 
             var isParticipant = currentUserId == studentUserId || currentUserId == companyUserId;
             if (!isParticipant)
@@ -103,9 +91,17 @@ namespace GraduationProject.Services
                 {
                     var latest = g.OrderByDescending(x => x.CreatedAt).First();
 
-                    var otherUserName = latest.SenderUserId == userId
-                        ? (latest.ReceiverUser?.FullName ?? "Kullanıcı")
-                        : (latest.SenderUser?.FullName ?? "Kullanıcı");
+                    var companyUserId = latest.Application?.Opportunity?.CompanyProfile?.UserId;
+                    var hideStudentIdentity =
+                        latest.Application?.IsBlindApplication == true &&
+                        latest.Application?.IsIdentityRevealed == false &&
+                        userId == companyUserId;
+
+                    var otherUserName = hideStudentIdentity
+                        ? "Anonim Aday"
+                        : (latest.SenderUserId == userId
+                            ? (latest.ReceiverUser?.FullName ?? "Kullanıcı")
+                            : (latest.SenderUser?.FullName ?? "Kullanıcı"));
 
                     return new ConversationListItemViewModel
                     {
@@ -132,21 +128,15 @@ namespace GraduationProject.Services
             if (!canStart)
                 return false;
 
-            var application = await _applicationRepository.GetByIdAsync(applicationId);
+            var application = await _applicationRepository.GetByIdWithDetailsAsync(applicationId);
             if (application is null)
                 return false;
 
-            var student = await _studentRepository.GetByIdAsync(application.StudentProfileId);
-            if (student is null)
-                return false;
+            var companyUserId = application.Opportunity?.CompanyProfile?.UserId;
+            var studentUserId = application.StudentProfile?.UserId;
 
-            var applications = await _applicationRepository.GetApplicationsForOpportunityAsync(application.OpportunityId);
-            var fullApplication = applications.FirstOrDefault(a => a.Id == applicationId);
-            if (fullApplication is null)
+            if (string.IsNullOrWhiteSpace(companyUserId) || string.IsNullOrWhiteSpace(studentUserId))
                 return false;
-
-            var companyUserId = fullApplication.Opportunity.CompanyProfile.UserId;
-            var studentUserId = student.UserId;
 
             string receiverUserId;
 

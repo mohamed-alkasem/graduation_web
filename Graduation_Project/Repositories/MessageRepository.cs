@@ -43,6 +43,7 @@ namespace GraduationProject.Repositories
                 .Include(m => m.ReceiverUser)
                 .Include(m => m.Application)
                     .ThenInclude(a => a.Opportunity)
+                        .ThenInclude(o => o.CompanyProfile)
                 .OrderByDescending(m => m.CreatedAt)
                 .ToListAsync();
         }
