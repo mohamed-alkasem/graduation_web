@@ -14,27 +14,28 @@
 }
 else
 {
+    <div class="page-card">
     <div class="list-group">
         @foreach (var item in Model)
         {
-            <div class="list-group-item mb-2">
+            <div class="list-group-item mb-2 rounded">
                 <div class="d-flex justify-content-between">
                     <h5 class="mb-1">@item.Title</h5>
-                    <small>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                    <small class="text-muted">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
                 </div>
 
                 <p class="mb-1">@item.Message</p>
-                    <small>Durum: @(item.IsRead ? "Okundu" : "Okunmadi")</small>
+                <small>Durum: <span class="badge @(item.IsRead ? "badge-soft-success" : "badge-soft-info")">@(item.IsRead ? "Okundu" : "Okunmadi")</span></small>
 
                 @if (!item.IsRead)
                 {
                     <form asp-action="MarkAsRead" method="post" class="mt-2">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@item.Id" />
-                        <button type="submit" class="btn btn-sm btn-outline-primary">Okundu Olarak Isle</button>
+                        <button type="submit" class="btn btn-sm btn-outline-primary btn-icon-text"><i class="mdi mdi-check-circle-outline"></i>Okundu Olarak Isle</button>
                     </form>
                 }
             </div>
         }
-    </div>
+    </div></div>
 }

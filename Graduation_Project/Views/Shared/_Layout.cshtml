@@ -84,7 +84,7 @@
                                 <span class="text-muted me-3">Merhaba, @User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline js-logout-form">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-outline-danger btn-sm">Cikis</button>
                                 </form>
@@ -128,6 +128,7 @@
     <script src="~/corona/assets/js/off-canvas.js"></script>
     <script src="~/corona/assets/js/hoverable-collapse.js"></script>
     <script src="~/corona/assets/js/misc.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -37,6 +37,29 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    const logoutForm = document.querySelector(".js-logout-form");
+    if (logoutForm && window.Swal) {
+        logoutForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            Swal.fire({
+                title: "Cikis yapmak istiyor musunuz?",
+                text: "Oturumunuz guvenli sekilde kapatilacaktir.",
+                icon: "question",
+                showCancelButton: true,
+                confirmButtonText: "Evet, cikis yap",
+                cancelButtonText: "Vazgec",
+                background: "#191c24",
+                color: "#ffffff",
+                confirmButtonColor: "#fc424a",
+                cancelButtonColor: "#6c7293"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    logoutForm.submit();
+                }
+            });
+        });
+    }
+
     const forms = document.querySelectorAll("form");
     forms.forEach((form) => {
         form.addEventListener("submit", () => {

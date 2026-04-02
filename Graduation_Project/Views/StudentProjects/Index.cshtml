@@ -38,7 +38,7 @@ else
 {
     <div class="page-card">
     <div class="table-responsive">
-    <table class="table table-bordered table-striped align-middle mb-0">
+    <table class="table table-bordered table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>Başlık</th>
@@ -55,22 +55,22 @@ else
                     <td>@item.EvaluationStatus</td>
                     <td>@item.CreatedAt.ToString("yyyy-MM-dd")</td>
                     <td>
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">
-                            Detaylar
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info btn-icon-text">
+                            <i class="mdi mdi-eye"></i>Detaylar
                         </a>
 
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">
-                            Düzenle
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning btn-icon-text">
+                            <i class="mdi mdi-pencil"></i>Duzenle
                         </a>
 
                         <form asp-action="Evaluate" asp-route-id="@item.Id" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-secondary">Değerlendir</button>
+                            <button type="submit" class="btn btn-sm btn-outline-light btn-icon-text"><i class="mdi mdi-chart-line"></i>Degerlendir</button>
                         </form>
 
                         <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bu projeyi silmek istediginize emin misiniz?">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-text"><i class="mdi mdi-delete"></i>Sil</button>
                         </form>
                     </td>
                 </tr>

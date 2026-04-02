@@ -16,7 +16,7 @@ else
 {
     <div class="page-card">
     <div class="table-responsive">
-    <table class="table table-bordered table-striped align-middle mb-0">
+    <table class="table table-bordered table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>Ogrenci</th>
@@ -50,22 +50,22 @@ else
                         }
                     </td>
 
-                    <td>@item.MatchPercentage</td>
+                    <td><span class="badge badge-soft-info">@item.MatchPercentage%</span></td>
                     <td>@(item.IsBlindApplication ? "Evet" : "Hayır")</td>
-                    <td>@item.Status</td>
-                    <td>@score</td>
+                    <td><span class="badge badge-soft-success">@item.Status</span></td>
+                    <td><strong>@score</strong></td>
 
                     <td>
-                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-secondary">
-                            CV Aç
+                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-outline-light btn-icon-text">
+                            <i class="mdi mdi-file-pdf"></i>CV Ac
                         </a>
                     </td>
 
                     <td>
                         <a asp-action="ApplicantProfile"
                            asp-route-applicationId="@item.Id"
-                           class="btn btn-sm btn-info">
-                            Profili Gör
+                           class="btn btn-sm btn-outline-info btn-icon-text">
+                            <i class="mdi mdi-account-card-details"></i>Profili Gor
                         </a>
                     </td>
 
@@ -96,7 +96,7 @@ else
                                 }
                             </select>
 
-                            <button type="submit" class="btn btn-sm btn-warning">Guncelle</button>
+                            <button type="submit" class="btn btn-sm btn-outline-warning btn-icon-text"><i class="mdi mdi-check"></i>Guncelle</button>
                         </form>
                     </td>
                 </tr>

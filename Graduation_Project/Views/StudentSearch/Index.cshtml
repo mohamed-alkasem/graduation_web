@@ -94,7 +94,7 @@ else
 {
     <div class="page-card">
     <div class="table-responsive">
-    <table class="table table-bordered table-striped align-middle mb-0">
+    <table class="table table-bordered table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>Ad Soyad</th>
@@ -119,17 +119,17 @@ else
                     <td>@student.Major</td>
                     <td>@student.University</td>
                     <td>@(student.Projects?.Count ?? 0)</td>
-                    <td>@topScore</td>
+                    <td><strong>@topScore</strong></td>
                     <td>
-                        <a asp-action="Profile" asp-route-id="@student.Id" class="btn btn-sm btn-info">
-                            Profili Gor
+                        <a asp-action="Profile" asp-route-id="@student.Id" class="btn btn-sm btn-outline-info btn-icon-text">
+                            <i class="mdi mdi-account"></i>Profili Gor
                         </a>
 
                         <form asp-action="SendNotification" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="studentId" value="@student.Id" />
-                            <button type="submit" class="btn btn-sm btn-warning">
-                                Bildirim Gonder
+                            <button type="submit" class="btn btn-sm btn-outline-warning btn-icon-text">
+                                <i class="mdi mdi-bell-ring"></i>Bildirim Gonder
                             </button>
                         </form>
                     </td>

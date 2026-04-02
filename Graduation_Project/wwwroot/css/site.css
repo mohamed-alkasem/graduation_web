@@ -21,6 +21,7 @@ body {
     border-radius: 0.5rem;
     padding: 1.25rem;
     box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+    border: 1px solid #2c2e33;
 }
 
 .section-title {
@@ -29,13 +30,67 @@ body {
     margin-bottom: 1rem;
 }
 
+.table {
+    color: #f5f6fa;
+    margin-bottom: 0;
+}
+
 .table thead th {
-    color: #6c7293;
+    color: #d1d5db;
     font-weight: 600;
+    background: #111318;
+    border-color: #2f3138 !important;
+    padding: 0.85rem 0.75rem;
+}
+
+.table td {
+    color: #f1f5f9;
+    border-color: #2f3138 !important;
+    vertical-align: middle;
+    padding: 0.8rem 0.75rem;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    color: #f1f5f9;
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.table-hover tbody tr:hover > * {
+    background-color: rgba(59, 130, 246, 0.12) !important;
+    color: #ffffff !important;
+}
+
+.table-responsive {
+    border: 1px solid #2f3138;
+    border-radius: 0.5rem;
+}
+
+.list-group-item {
+    background: #191c24;
+    border: 1px solid #2f3138;
+    color: #f1f5f9;
+}
+
+.text-muted {
+    color: #b0b5c3 !important;
 }
 
 .btn, .form-control, .form-select {
     border-radius: 0.25rem;
+}
+
+.btn-icon-text i {
+    margin-right: 0.35rem;
+}
+
+.badge-soft-info {
+    background: rgba(14, 165, 233, 0.15);
+    color: #7dd3fc;
+}
+
+.badge-soft-success {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86efac;
 }
 
 .app-alert {

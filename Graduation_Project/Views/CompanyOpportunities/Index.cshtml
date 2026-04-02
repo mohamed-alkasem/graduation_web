@@ -24,7 +24,7 @@ else
 {
     <div class="page-card">
     <div class="table-responsive">
-    <table class="table table-bordered table-striped align-middle mb-0">
+    <table class="table table-bordered table-striped table-hover align-middle mb-0">
         <thead>
             <tr>
                 <th>Başlık</th>
@@ -57,18 +57,17 @@ else
                         <a asp-controller="Applications"
                            asp-action="OpportunityApplicants"
                            asp-route-opportunityId="@item.Id"
-                           class="btn btn-info btn-sm">
-                            Başvuranları Gör
+                           class="btn btn-outline-info btn-sm btn-icon-text">
+                            <i class="mdi mdi-account-multiple"></i>Basvuranlari Gor
                         </a>
 
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
-                            Düzenle
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-warning btn-sm btn-icon-text">
+                            <i class="mdi mdi-pencil"></i>Duzenle
                         </a>
 
-                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                              onsubmit="return confirm('Bu fırsatı silmek istediğinize emin misiniz?');">
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bu firsati silmek istediginize emin misiniz?">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-icon-text"><i class="mdi mdi-delete"></i>Sil</button>
                         </form>
                     </td>
                 </tr>
