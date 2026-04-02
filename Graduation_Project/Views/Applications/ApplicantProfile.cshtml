@@ -4,17 +4,19 @@
     ViewData["Title"] = "Aday Profili";
 }
 
-<h2 class="mb-4">Aday Profili</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title mb-0">Aday Profili</h2>
+</div>
 
 @if (Model.IsBlindApplication)
 {
-    <div class="alert alert-warning">
-        Bu başvuru anonim olarak gönderildi. Kişisel bilgiler gizlenmiştir.
+    <div class="alert alert-warning app-alert">
+        Bu basvuru anonim olarak gonderildi. Kisisel bilgiler gizlenmistir.
     </div>
 }
 
 <div class="card mb-4">
-    <div class="card-header">
+    <div class="card-header bg-white">
         <strong>Genel Bilgiler</strong>
     </div>
     <div class="card-body">
@@ -63,7 +65,7 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header">
+    <div class="card-header bg-white">
         <strong>Yetenekler</strong>
     </div>
     <div class="card-body">
@@ -84,7 +86,7 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header">
+    <div class="card-header bg-white">
         <strong>Projeler</strong>
     </div>
     <div class="card-body">

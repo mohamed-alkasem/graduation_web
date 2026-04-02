@@ -4,25 +4,29 @@
     ViewData["Title"] = "Başvuranlar";
 }
 
-<h2 class="mb-4">Başvuranlar</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title mb-0">Basvuranlar</h2>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Henüz başvuru yok.</div>
+    <div class="alert alert-info app-alert">Henuz basvuru yok.</div>
 }
 else
 {
-    <table class="table table-bordered table-striped">
+    <div class="page-card">
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle mb-0">
         <thead>
             <tr>
-                <th>Öğrenci</th>
-                <th>Eşleşme %</th>
-                <th>Gizli Başvuru</th>
+                <th>Ogrenci</th>
+                <th>Eslesme %</th>
+                <th>Gizli Basvuru</th>
                 <th>Durum</th>
                 <th>Proje Skoru</th>
                 <th>CV</th>
                 <th>Profil</th>
-                <th>Durum Güncelle</th>
+                <th>Durum Guncelle</th>
             </tr>
         </thead>
         <tbody>
@@ -92,11 +96,11 @@ else
                                 }
                             </select>
 
-                            <button type="submit" class="btn btn-sm btn-warning">Güncelle</button>
+                            <button type="submit" class="btn btn-sm btn-warning">Guncelle</button>
                         </form>
                     </td>
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div></div>
 }

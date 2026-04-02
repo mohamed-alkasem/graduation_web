@@ -1,4 +1,4 @@
-﻿@model IEnumerable<GraduationProject.Models.StudentProfile>
+@model IEnumerable<GraduationProject.Models.StudentProfile>
 
 @{
     ViewData["Title"] = "Öğrenci Arama";
@@ -14,7 +14,12 @@
     var selectedHasProjects = Context.Request.Query["HasProjects"].ToString();
 }
 
-<h2 class="mb-4">Öğrenci Arama</h2>
+<div class="page-card mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 class="section-title mb-0">Ogrenci Arama</h2>
+        <span class="badge text-bg-primary">Filtreli Aday Havuzu</span>
+    </div>
+</div>
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -23,7 +28,8 @@
     </div>
 }
 
-<form method="get" asp-action="Index" class="row g-3 mb-4">
+<div class="page-card mb-4">
+<form method="get" asp-action="Index" class="row g-3">
     <div class="col-md-4">
         <label class="form-label">Ad Soyad</label>
         <input type="text" name="Name" value="@selectedName" class="form-control" />
@@ -78,22 +84,25 @@
         <a asp-action="Index" class="btn btn-secondary">Temizle</a>
     </div>
 </form>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Mevcut filtreye uygun öğrenci bulunamadı.</div>
+    <div class="alert alert-info app-alert">Mevcut filtreye uygun ogrenci bulunamadi.</div>
 }
 else
 {
-    <table class="table table-bordered table-striped">
+    <div class="page-card">
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle mb-0">
         <thead>
             <tr>
                 <th>Ad Soyad</th>
-                <th>Bölüm</th>
-                <th>Üniversite</th>
-                <th>Proje Sayısı</th>
-                <th>En Yüksek Skor</th>
-                <th style="width:220px;">İşlemler</th>
+                <th>Bolum</th>
+                <th>Universite</th>
+                <th>Proje Sayisi</th>
+                <th>En Yuksek Skor</th>
+                <th style="width:220px;">Islemler</th>
             </tr>
         </thead>
         <tbody>
@@ -113,19 +122,19 @@ else
                     <td>@topScore</td>
                     <td>
                         <a asp-action="Profile" asp-route-id="@student.Id" class="btn btn-sm btn-info">
-                            Profili Gör
+                            Profili Gor
                         </a>
 
                         <form asp-action="SendNotification" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="studentId" value="@student.Id" />
                             <button type="submit" class="btn btn-sm btn-warning">
-                                Bildirim Gönder
+                                Bildirim Gonder
                             </button>
                         </form>
                     </td>
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div></div>
 }
