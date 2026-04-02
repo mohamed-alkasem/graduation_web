@@ -87,7 +87,7 @@ namespace GraduationProject.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+            ModelState.AddModelError(string.Empty, "E-posta adresi veya şifre yanlış.");
             return View(dto);
         }
 

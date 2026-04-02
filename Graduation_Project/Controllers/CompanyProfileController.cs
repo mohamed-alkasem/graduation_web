@@ -51,7 +51,7 @@ namespace Graduation_Project.Controllers
             if (!updated)
                 return NotFound();
 
-            TempData["SuccessMessage"] = "تم تحديث ملف الشركة بنجاح.";
+            TempData["SuccessMessage"] = "Şirket profili başarıyla güncellendi.";
             return RedirectToAction(nameof(Edit));
         }
     }

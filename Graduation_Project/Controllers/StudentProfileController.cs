@@ -58,7 +58,7 @@ namespace Graduation_Project.Controllers
             if (!updated)
                 return NotFound();
 
-            TempData["SuccessMessage"] = "تم تحديث الملف الشخصي بنجاح.";
+            TempData["SuccessMessage"] = "Profil başarıyla güncellendi.";
             return RedirectToAction(nameof(Edit));
         }
 

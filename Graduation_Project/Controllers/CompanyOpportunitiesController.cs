@@ -54,7 +54,7 @@ namespace Graduation_Project.Controllers
 
             if (!company.IsApproved)
             {
-                ModelState.AddModelError(string.Empty, "لا يمكنك إضافة فرصة قبل موافقة الإدارة على حساب الشركة.");
+                ModelState.AddModelError(string.Empty, "Yönetim şirket hesabını onaylamadan önce fırsat ekleyemezsiniz.");
                 return View(dto);
             }
 
@@ -71,7 +71,7 @@ namespace Graduation_Project.Controllers
             };
 
             await _opportunityService.AddOpportunityAsync(opportunity);
-            TempData["SuccessMessage"] = "تمت إضافة الفرصة بنجاح.";
+            TempData["SuccessMessage"] = "Fırsat başarıyla eklendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -156,7 +156,7 @@ namespace Graduation_Project.Controllers
 
             await _opportunityService.DeleteAsync(id);
 
-            TempData["SuccessMessage"] = "تم حذف الفرصة بنجاح.";
+            TempData["SuccessMessage"] = "Fırsat başarıyla silindi.";
             return RedirectToAction(nameof(Index));
         }
     }

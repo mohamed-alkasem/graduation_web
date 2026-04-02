@@ -41,38 +41,35 @@ namespace Graduation_Project.Services
 
         public async Task<ProjectEvaluationResultDto> EvaluateProjectAsync(string projectTitle, string projectDescription)
         {
-            _logger.LogWarning("AI EvaluateProjectAsync started");
-            _logger.LogWarning("Endpoint: {Endpoint}", _options.Endpoint);
-            _logger.LogWarning("Deployment: {Deployment}", _options.DeploymentName);
-            _logger.LogWarning("Title: {Title}", projectTitle);
+            _logger.LogWarning("AI EvaluateProjectAsync started for Turkish response");
 
             try
             {
                 var systemPrompt = """
-You are an expert software project evaluator.
+                You are an expert software project evaluator.
+                
+                CRITICAL INSTRUCTIONS:
+                1. Return ONLY raw valid JSON.
+                2. Do not wrap the JSON in markdown or use ```json.
+                3. ALL text values (strengthPoints, weaknessPoints, improvementSuggestions) MUST be in TURKISH language (Türkçe).
+                4. Keep the JSON keys in English as specified below.
 
-Return ONLY raw valid JSON.
-Do not wrap the JSON in markdown.
-Do not use ```json or ``` fences.
-
-Format:
-{
-  "score": 0,
-  "strengthPoints": "string",
-  "weaknessPoints": "string",
-  "improvementSuggestions": "string"
-}
-""";
+                Format:
+                {
+                  "score": 0,
+                  "strengthPoints": "Türkçe açıklama",
+                  "weaknessPoints": "Türkçe açıklama",
+                  "improvementSuggestions": "Türkçe açıklama"
+                }
+                """;
 
                 var userPrompt = $"""
-Project Title:
-{projectTitle}
+                Project Title:
+                {projectTitle}
 
-Project Description:
-{projectDescription}
-""";
-
-                _logger.LogWarning("Before CompleteChatAsync");
+                Project Description:
+                {projectDescription}
+                """;
 
                 var response = await _chatClient.CompleteChatAsync(
                     new ChatMessage[]
@@ -81,18 +78,12 @@ Project Description:
                         new UserChatMessage(userPrompt)
                     });
 
-                _logger.LogWarning("After CompleteChatAsync");
-
                 var raw = string.Concat(
                     response.Value.Content
                         .Where(x => !string.IsNullOrWhiteSpace(x.Text))
                         .Select(x => x.Text));
 
-                _logger.LogWarning("Raw response: {Raw}", raw);
-
                 var cleanedJson = CleanJson(raw);
-
-                _logger.LogWarning("Cleaned JSON: {CleanedJson}", cleanedJson);
 
                 var json = JsonSerializer.Deserialize<ProjectEvaluationJson>(
                     cleanedJson,
@@ -117,9 +108,9 @@ Project Description:
                 return new ProjectEvaluationResultDto
                 {
                     Score = 0,
-                    StrengthPoints = "Evaluation failed",
+                    StrengthPoints = "Değerlendirme başarısız",
                     WeaknessPoints = ex.Message,
-                    ImprovementSuggestions = "Check AI response format and Azure OpenAI configuration.",
+                    ImprovementSuggestions = "Lütfen Azure OpenAI yapılandırmasını kontrol edin.",
                     RawResponse = ex.ToString()
                 };
             }
@@ -130,31 +121,30 @@ Project Description:
             try
             {
                 var systemPrompt = """
-You are an expert recruitment assistant.
+                You are an expert recruitment assistant.
 
-Return ONLY raw valid JSON.
-Do not wrap the JSON in markdown.
-Do not use ```json or ``` fences.
+                CRITICAL INSTRUCTIONS:
+                1. Return ONLY raw valid JSON.
+                2. Do not wrap the JSON in markdown.
+                3. The "summary" field MUST be written in TURKISH language (Türkçe).
 
-Format:
-{
-  "matchPercentage": 0,
-  "summary": "string"
-}
-""";
+                Format:
+                {
+                  "matchPercentage": 0,
+                  "summary": "Türkçe özet açıklaması"
+                }
+                """;
 
                 var userPrompt = $"""
-CV Text:
-{cvText}
+                CV Text:
+                {cvText}
 
-Opportunity Description:
-{opportunityDescription}
+                Opportunity Description:
+                {opportunityDescription}
 
-Required Skills:
-{requiredSkills}
-""";
-
-                _logger.LogWarning("Before CompleteChatAsync for CV match");
+                Required Skills:
+                {requiredSkills}
+                """;
 
                 var response = await _chatClient.CompleteChatAsync(
                     new ChatMessage[]
@@ -163,18 +153,12 @@ Required Skills:
                         new UserChatMessage(userPrompt)
                     });
 
-                _logger.LogWarning("After CompleteChatAsync for CV match");
-
                 var raw = string.Concat(
                     response.Value.Content
                         .Where(c => !string.IsNullOrWhiteSpace(c.Text))
                         .Select(c => c.Text));
 
-                _logger.LogInformation("AI Raw CV Match Response: {Raw}", raw);
-
                 var cleanedJson = CleanJson(raw);
-
-                _logger.LogInformation("Cleaned CV Match JSON: {CleanedJson}", cleanedJson);
 
                 var json = JsonSerializer.Deserialize<CvMatchJson>(
                     cleanedJson,
@@ -197,7 +181,7 @@ Required Skills:
                 return new CvMatchResultDto
                 {
                     MatchPercentage = 0,
-                    Summary = $"Match failed: {ex.Message}",
+                    Summary = $"Eşleştirme hatası: {ex.Message}",
                     RawResponse = ex.ToString()
                 };
             }
@@ -210,6 +194,7 @@ Required Skills:
 
             raw = raw.Trim();
 
+            // إزالة علامات Markdown إذا وجدت بالخطأ
             if (raw.StartsWith("```json", StringComparison.OrdinalIgnoreCase))
                 raw = raw[7..].Trim();
 

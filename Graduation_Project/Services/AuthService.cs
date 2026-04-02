@@ -24,7 +24,7 @@ namespace GraduationProject.Services
             {
                 return IdentityResult.Failed(new IdentityError
                 {
-                    Description = "هذا البريد الإلكتروني مستخدم مسبقًا."
+                    Description = "Bu e-posta adresi zaten kullanımda."
                 });
             }
 
@@ -70,7 +70,7 @@ namespace GraduationProject.Services
             {
                 return IdentityResult.Failed(new IdentityError
                 {
-                    Description = "هذا البريد الإلكتروني مستخدم مسبقًا."
+                    Description = "Bu e-posta adresi zaten kullanımda."
                 });
             }
 

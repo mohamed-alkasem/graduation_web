@@ -64,8 +64,8 @@ namespace Graduation_Project.Services
 
             await _notificationService.CreateAsync(
                 student.UserId,
-                "تم إرسال طلبك",
-                "تم إرسال طلبك بنجاح إلى الفرصة المحددة.",
+                "İsteğiniz gönderildi.",
+                "Başvurunuz belirtilen pozisyon için başarıyla gönderilmiştir.",
                 NotificationType.ApplicationUpdate);
 
             return true;
@@ -100,8 +100,8 @@ namespace Graduation_Project.Services
             {
                 await _notificationService.CreateAsync(
                     applicationWithData.StudentProfile.UserId,
-                    "تحديث على حالة الطلب",
-                    $"تم تحديث حالة طلبك إلى: {status}",
+                    "istek durumuyla ilgili güncelleme",
+                    $"isteğinizin durumu güncellendi.: {status}",
                     NotificationType.ApplicationUpdate);
             }
         }

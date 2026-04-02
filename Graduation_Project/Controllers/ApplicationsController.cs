@@ -37,7 +37,7 @@ namespace Graduation_Project.Controllers
         {
             if (!ModelState.IsValid || cvFile is null || cvFile.Length == 0)
             {
-                TempData["ErrorMessage"] = "يرجى رفع ملف السيرة الذاتية بشكل صحيح.";
+                TempData["ErrorMessage"] = "Lütfen özgeçmiş dosyanızı doğru şekilde yükleyin.";
                 return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
             }
 
@@ -50,7 +50,7 @@ namespace Graduation_Project.Controllers
             var relativePath = await _fileService.UploadFileAsync(cvFile, "cvs");
             if (string.IsNullOrWhiteSpace(relativePath))
             {
-                TempData["ErrorMessage"] = "فشل رفع ملف السيرة الذاتية.";
+                TempData["ErrorMessage"] = "Özgeçmiş dosyasının yüklenmesi başarısız oldu.";
                 return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
             }
 
@@ -64,11 +64,11 @@ namespace Graduation_Project.Controllers
 
             if (!success)
             {
-                TempData["ErrorMessage"] = "تم التقديم مسبقًا أو أن الفرصة غير موجودة.";
+                TempData["ErrorMessage"] = "Başvuru zaten yapılmış veya fırsat mevcut değil.";
                 return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
             }
 
-            TempData["SuccessMessage"] = "تم إرسال الطلب بنجاح.";
+            TempData["SuccessMessage"] = "Talep başarıyla gönderildi.";
             return RedirectToAction("Index", "Opportunities");
         }
 
@@ -85,7 +85,7 @@ namespace Graduation_Project.Controllers
         public async Task<IActionResult> UpdateStatus(UpdateApplicationStatusDto dto, int opportunityId)
         {
             await _applicationService.UpdateApplicationStatusAsync(dto.ApplicationId, dto.Status);
-            TempData["SuccessMessage"] = "تم تحديث حالة الطلب.";
+            TempData["SuccessMessage"] = "istek durumu güncellendi.";
             return RedirectToAction(nameof(OpportunityApplicants), new { opportunityId });
         }
 
