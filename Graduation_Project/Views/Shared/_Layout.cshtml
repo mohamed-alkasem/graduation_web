@@ -2,117 +2,132 @@
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>@ViewData["Title"] - Kariyer Koprusu</title>
-    <script type="importmap"></script>
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/ensurance/css/theme.min.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <link rel="stylesheet" href="~/corona/assets/vendors/mdi/css/materialdesignicons.min.css" />
+    <link rel="stylesheet" href="~/corona/assets/vendors/css/vendor.bundle.base.css" />
+    <link rel="stylesheet" href="~/corona/assets/css/style.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="shortcut icon" href="~/corona/assets/images/favicon.png" />
 </head>
-<body class="template-shell">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3 template-navbar" data-navbar-on-scroll="data-navbar-on-scroll">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    <span class="text-primary fs-3 ms-2 fw-bolder">ka</span><span class="fw-thin text-300 fs-3">riyer</span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menuyu ac/kapat">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse pt-3 pt-lg-0" id="mainNavbar">
-                    <ul class="navbar-nav ms-auto border-bottom border-lg-bottom-0 pt-2 pt-lg-0">
-                        <li class="nav-item px-2"><a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
-                        <li class="nav-item px-2"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Gizlilik</a></li>
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-                            @if (User.IsInRole("Student"))
-                            {
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="StudentDashboard" asp-action="Index">Panel</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="StudentProjects" asp-action="Index">Projeler</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="Opportunities" asp-action="Index">Firsatlar</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="Notifications" asp-action="Index">Bildirimler</a></li>
-                            }
-                            @if (User.IsInRole("Company"))
-                            {
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="CompanyDashboard" asp-action="Index">Sirket Paneli</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="CompanyOpportunities" asp-action="Index">Firsatlarim</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="StudentSearch" asp-action="Index">Ogrenci Arama</a></li>
-                            }
-                            @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="AdminDashboard" asp-action="Index">Yonetici</a></li>
-                                <li class="nav-item px-2"><a class="nav-link" asp-controller="Admin" asp-action="PendingCompanies">Sirket Onaylari</a></li>
-                            }
-                        }
+<body>
+    <div class="container-scroller">
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <div class="sidebar-brand-wrapper d-none d-lg-flex align-items-center justify-content-center fixed-top">
+                <a class="sidebar-brand brand-logo" asp-controller="Home" asp-action="Index"><span class="text-white fw-bold fs-4">Kariyer Koprusu</span></a>
+                <a class="sidebar-brand brand-logo-mini" asp-controller="Home" asp-action="Index"><span class="text-white fw-bold">KK</span></a>
+            </div>
+            <ul class="nav">
+                <li class="nav-item profile">
+                    <div class="profile-desc">
+                        <div class="profile-pic">
+                            <div class="count-indicator">
+                                <img class="img-xs rounded-circle" src="~/corona/assets/images/faces/face15.jpg" alt="profil" />
+                                <span class="count bg-success"></span>
+                            </div>
+                            <div class="profile-name">
+                                <h5 class="mb-0 font-weight-normal">@(User.Identity?.Name ?? "Misafir")</h5>
+                                <span>@(User.Identity?.IsAuthenticated == true ? "Aktif Kullanici" : "Oturum Kapali")</span>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                <li class="nav-item nav-category"><span class="nav-link">Navigasyon</span></li>
+                <li class="nav-item menu-items"><a class="nav-link" asp-controller="Home" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-home"></i></span><span class="menu-title">Ana Sayfa</span></a></li>
+                <li class="nav-item menu-items"><a class="nav-link" asp-controller="Home" asp-action="Privacy"><span class="menu-icon"><i class="mdi mdi-shield-outline"></i></span><span class="menu-title">Gizlilik</span></a></li>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    @if (User.IsInRole("Student"))
+                    {
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentDashboard" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-speedometer"></i></span><span class="menu-title">Ogrenci Paneli</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentProjects" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-folder-multiple"></i></span><span class="menu-title">Projelerim</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="Opportunities" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-briefcase"></i></span><span class="menu-title">Firsatlar</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentProfile" asp-action="Edit"><span class="menu-icon"><i class="mdi mdi-account"></i></span><span class="menu-title">Profilim</span></a></li>
+                    }
+                    @if (User.IsInRole("Company"))
+                    {
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="CompanyDashboard" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-view-dashboard"></i></span><span class="menu-title">Sirket Paneli</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="CompanyOpportunities" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-table-large"></i></span><span class="menu-title">Firsat Yonetimi</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentSearch" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-account-search"></i></span><span class="menu-title">Ogrenci Arama</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="CompanyProfile" asp-action="Edit"><span class="menu-icon"><i class="mdi mdi-office-building"></i></span><span class="menu-title">Sirket Profili</span></a></li>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="AdminDashboard" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-chart-bar"></i></span><span class="menu-title">Yonetici Paneli</span></a></li>
+                        <li class="nav-item menu-items"><a class="nav-link" asp-controller="Admin" asp-action="PendingCompanies"><span class="menu-icon"><i class="mdi mdi-check-circle-outline"></i></span><span class="menu-title">Sirket Onaylari</span></a></li>
+                    }
+                    <li class="nav-item menu-items"><a class="nav-link" asp-controller="Notifications" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-bell-ring"></i></span><span class="menu-title">Bildirimler</span></a></li>
+                }
+            </ul>
+        </nav>
+
+        <div class="container-fluid page-body-wrapper">
+            <nav class="navbar p-0 fixed-top d-flex flex-row">
+                <div class="navbar-brand-wrapper d-flex d-lg-none align-items-center justify-content-center">
+                    <a class="navbar-brand brand-logo-mini" asp-controller="Home" asp-action="Index"><span class="text-white">KK</span></a>
+                </div>
+                <div class="navbar-menu-wrapper flex-grow d-flex align-items-stretch">
+                    <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+                        <span class="mdi mdi-menu"></span>
+                    </button>
+                    <ul class="navbar-nav w-100">
+                        <li class="nav-item w-100">
+                            <div class="nav-link mt-2 mt-md-0 d-none d-lg-flex search">
+                                <input type="text" class="form-control" value="@ViewData["Title"]" readonly />
+                            </div>
+                        </li>
                     </ul>
-                    <div class="d-flex align-items-center mt-2 mt-lg-0">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    <ul class="navbar-nav navbar-nav-right">
+                        @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <span class="badge rounded-pill bg-primary-subtle text-dark me-2">Merhaba, @User.Identity.Name</span>
-                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-primary">Cikis</button>
-                            </form>
+                            <li class="nav-item nav-settings d-none d-lg-block">
+                                <span class="text-muted me-3">Merhaba, @User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cikis</button>
+                                </form>
+                            </li>
                         }
                         else
                         {
-                            <a class="btn btn-sm btn-outline-primary me-2" asp-controller="Auth" asp-action="Login">Giris</a>
-                            <a class="btn btn-sm btn-primary" asp-controller="Auth" asp-action="RegisterStudent">Kayit</a>
+                            <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Auth" asp-action="Login">Giris Yap</a></li>
                         }
-                    </div>
+                    </ul>
+                    <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+                        <span class="mdi mdi-format-line-spacing"></span>
+                    </button>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </nav>
 
-    <main class="template-main">
-        <section class="template-page-header">
-            <div class="container">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="h3 text-light mb-0">@ViewData["Title"]</h1>
-                    <span class="text-400">Profesyonel Kariyer Platformu</span>
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success app-alert">@TempData["SuccessMessage"]</div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger app-alert">@TempData["ErrorMessage"]</div>
+                    }
+                    @RenderBody()
                 </div>
-            </div>
-        </section>
-
-        <section class="py-4">
-            <div class="container">
-                @if (TempData["SuccessMessage"] != null)
-                {
-                    <div class="alert alert-success app-alert shadow-sm" role="alert">
-                        <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <footer class="footer">
+                    <div class="d-sm-flex justify-content-center justify-content-sm-between w-100">
+                        <span class="text-muted d-block text-center text-sm-left">Tum haklari saklidir © 2026 Kariyer Koprusu</span>
+                        <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Corona Free Dark Template</span>
                     </div>
-                }
-
-                @if (TempData["ErrorMessage"] != null)
-                {
-                    <div class="alert alert-danger app-alert shadow-sm" role="alert">
-                        <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
-                    </div>
-                }
-
-                @RenderBody()
-            </div>
-        </section>
-    </main>
-
-    <footer class="template-footer mt-auto">
-        <div class="container py-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div class="text-200">Tum haklari saklidir &copy; Kariyer Koprusu, 2026</div>
-                <div class="text-400">Ensurance tema yapisi uyarlamasi</div>
+                </footer>
             </div>
         </div>
-    </footer>
+    </div>
 
     <div id="appToastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=window.scroll"></script>
-    <script src="~/ensurance/js/theme.js" asp-append-version="true"></script>
+    <script src="~/corona/assets/vendors/js/vendor.bundle.base.js"></script>
+    <script src="~/corona/assets/js/off-canvas.js"></script>
+    <script src="~/corona/assets/js/hoverable-collapse.js"></script>
+    <script src="~/corona/assets/js/misc.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

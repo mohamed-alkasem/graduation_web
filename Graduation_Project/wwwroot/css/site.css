@@ -2,66 +2,47 @@ html, body {
     height: 100%;
 }
 
-body.template-shell {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: #0f172a;
+body {
+    overflow-x: hidden;
 }
 
-.template-navbar {
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(8px);
+.content-wrapper {
+    min-height: calc(100vh - 70px - 56px);
 }
 
-.template-main {
-    flex: 1 0 auto;
-    padding-top: 88px;
-}
-
-.template-page-header {
-    background: linear-gradient(120deg, #1d2b64 0%, #1f4d8b 60%, #224e8f 100%);
-    padding: 1.75rem 0;
-}
-
-.template-footer {
-    flex-shrink: 0;
-    background: #020617;
-    border-top: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.page-card,
-.card {
-    border: 0;
-    border-radius: 1rem;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+.footer {
+    position: static !important;
+    width: 100%;
+    margin-top: auto;
 }
 
 .page-card {
-    padding: 1.5rem;
-    background: #ffffff;
+    background: #191c24;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
 }
 
 .section-title {
+    color: #ffffff;
     font-weight: 700;
     margin-bottom: 1rem;
-    color: #0f172a;
 }
 
 .table thead th {
-    font-weight: 700;
+    color: #6c7293;
+    font-weight: 600;
+}
+
+.btn, .form-control, .form-select {
+    border-radius: 0.25rem;
 }
 
 .app-alert {
-    animation: fadeInUp 0.35s ease;
-}
-
-.loading {
-    pointer-events: none;
-    opacity: 0.75;
+    animation: fadeInUp .3s ease-in-out;
 }
 
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
 }
