@@ -23,6 +23,7 @@ namespace GraduationProject.Data
         public DbSet<Opportunity> Opportunities { get; set; }
         public DbSet<Application> Applications { get; set; }
         public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Message> Messages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -102,6 +103,27 @@ namespace GraduationProject.Data
                 .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Message -> Application
+            builder.Entity<Message>()
+                .HasOne(m => m.Application)
+                .WithMany()
+                .HasForeignKey(m => m.ApplicationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Message -> SenderUser
+            builder.Entity<Message>()
+                .HasOne(m => m.SenderUser)
+                .WithMany()
+                .HasForeignKey(m => m.SenderUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Message -> ReceiverUser
+            builder.Entity<Message>()
+                .HasOne(m => m.ReceiverUser)
+                .WithMany()
+                .HasForeignKey(m => m.ReceiverUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }   

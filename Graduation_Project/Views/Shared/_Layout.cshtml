@@ -1,3 +1,20 @@
+@using System.Security.Claims
+@inject GraduationProject.Services.Interfaces.INotificationService NotificationService
+@inject GraduationProject.Services.Interfaces.IMessageService MessageService
+
+@{
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var notificationCount = 0;
+    var unreadMessageCount = 0;
+
+    if (!string.IsNullOrWhiteSpace(currentUserId))
+    {
+        notificationCount = (await NotificationService.GetUserNotificationsAsync(currentUserId))
+            .Count(x => !x.IsRead);
+
+        unreadMessageCount = await MessageService.GetUnreadCountAsync(currentUserId);
+    }
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -43,6 +60,12 @@
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentProjects" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-folder-multiple"></i></span><span class="menu-title">Projelerim</span></a></li>
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="Opportunities" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-briefcase"></i></span><span class="menu-title">Firsatlar</span></a></li>
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentProfile" asp-action="Edit"><span class="menu-icon"><i class="mdi mdi-account"></i></span><span class="menu-title">Profilim</span></a></li>
+                        <li class="nav-item menu-items">
+                            <a class="nav-link" asp-controller="Messages" asp-action="Index">
+                                <span class="menu-icon"><i class="mdi mdi-message-processing"></i></span>
+                                <span class="menu-title">Mesajlar</span>
+                            </a>
+                        </li>
                     }
                     @if (User.IsInRole("Company"))
                     {
@@ -50,6 +73,12 @@
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="CompanyOpportunities" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-table-large"></i></span><span class="menu-title">Firsat Yonetimi</span></a></li>
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="StudentSearch" asp-action="Index"><span class="menu-icon"><i class="mdi mdi-account-search"></i></span><span class="menu-title">Ogrenci Arama</span></a></li>
                         <li class="nav-item menu-items"><a class="nav-link" asp-controller="CompanyProfile" asp-action="Edit"><span class="menu-icon"><i class="mdi mdi-office-building"></i></span><span class="menu-title">Sirket Profili</span></a></li>
+                        <li class="nav-item menu-items">
+                            <a class="nav-link" asp-controller="Messages" asp-action="Index">
+                                <span class="menu-icon"><i class="mdi mdi-message-processing"></i></span>
+                                <span class="menu-title">Mesajlar</span>
+                            </a>
+                        </li>
                     }
                     @if (User.IsInRole("Admin"))
                     {
@@ -80,19 +109,46 @@
                     <ul class="navbar-nav navbar-nav-right">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
+                            <li class="nav-item me-3">
+                                <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" title="Bildirimler">
+                                    <i class="mdi mdi-bell-outline fs-4"></i>
+                                    @if (notificationCount > 0)
+                                    {
+                                        <span class="count-symbol bg-danger position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1" style="font-size:10px;">
+                                            @notificationCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+
+                            <li class="nav-item me-3">
+                                <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" title="Mesajlar">
+                                    <i class="mdi mdi-message-text-outline fs-4"></i>
+                                    @if (unreadMessageCount > 0)
+                                    {
+                                        <span class="count-symbol bg-warning position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1 text-dark" style="font-size:10px;">
+                                            @unreadMessageCount
+                                        </span>
+                                    }
+                                </a>
+                            </li>
+
                             <li class="nav-item nav-settings d-none d-lg-block">
                                 <span class="text-muted me-3">Merhaba, @User.Identity.Name</span>
                             </li>
+
                             <li class="nav-item">
                                 <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline js-logout-form">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cikis</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Çıkış</button>
                                 </form>
                             </li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="btn btn-primary btn-sm" asp-controller="Auth" asp-action="Login">Giris Yap</a></li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" asp-controller="Auth" asp-action="Login">Giriş Yap</a>
+                            </li>
                         }
                     </ul>
                     <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
@@ -130,6 +186,54 @@
     <script src="~/corona/assets/js/misc.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+        <script>
+            const messageBadge = document.getElementById("messageBadge");
+            const notificationBadge = document.getElementById("notificationBadge");
+
+            function incrementBadge(element) {
+                if (!element) return;
+
+                let current = parseInt(element.textContent || "0");
+                current += 1;
+                element.textContent = current;
+                element.classList.remove("d-none");
+            }
+
+            const chatConnection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub")
+                .withAutomaticReconnect()
+                .build();
+
+            chatConnection.on("RefreshBadges", function () {
+                incrementBadge(messageBadge);
+                incrementBadge(notificationBadge);
+            });
+
+            chatConnection.on("ReceiveMessage", function (data) {
+                incrementBadge(messageBadge);
+                incrementBadge(notificationBadge);
+
+                if (window.Swal) {
+                    Swal.fire({
+                        toast: true,
+                        position: "top-end",
+                        icon: "info",
+                        title: "Yeni mesaj alındı",
+                        showConfirmButton: false,
+                        timer: 2500,
+                        timerProgressBar: true
+                    });
+                }
+            });
+
+            chatConnection.start().catch(function (err) {
+                console.error(err.toString());
+            });
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

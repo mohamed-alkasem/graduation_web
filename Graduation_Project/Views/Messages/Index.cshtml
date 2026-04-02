@@ -1,0 +1,44 @@
+﻿@model IEnumerable<Graduation_Project.ViewModels.Messages.ConversationListItemViewModel>
+
+@{
+    ViewData["Title"] = "Mesajlar";
+}
+
+<div class="page-card mb-4">
+    <h2 class="section-title mb-0">Mesajlar</h2>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="page-card">
+        <div class="text-muted">Henüz aktif bir konuşma yok.</div>
+    </div>
+}
+else
+{
+    <div class="page-card">
+        <div class="list-group">
+            @foreach (var item in Model)
+            {
+                <a asp-action="Conversation"
+                   asp-route-applicationId="@item.ApplicationId"
+                   class="list-group-item list-group-item-action mb-2 rounded bg-transparent text-light border-secondary">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="mb-1">@item.OtherUserName</h5>
+                            <div class="small text-muted mb-1">@item.OpportunityTitle</div>
+                            <p class="mb-1">@item.LastMessage</p>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted d-block">@item.LastMessageAt.ToString("yyyy-MM-dd HH:mm")</small>
+                            @if (item.UnreadCount > 0)
+                            {
+                                <span class="badge badge-soft-warning mt-2">@item.UnreadCount yeni</span>
+                            }
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+}

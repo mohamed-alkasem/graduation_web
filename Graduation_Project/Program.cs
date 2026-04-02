@@ -11,6 +11,7 @@ using GraduationProject.Services;
 using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Graduation_Project.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +40,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<AzureOpenAiOptions>(
     builder.Configuration.GetSection(AzureOpenAiOptions.SectionName));
 
+builder.Services.AddSignalR();
+
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.AddScoped<IStudentRepository, StudentRepository>();
@@ -47,6 +50,9 @@ builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IOpportunityRepository, OpportunityRepository>();
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<ISkillRepository, SkillRepository>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();
+
 
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
@@ -61,7 +67,8 @@ builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<ICvTextExtractorService, CvTextExtractorService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
-builder.Services.AddScoped<ISkillRepository, SkillRepository>();
+
+builder.Services.AddScoped<IMessageService, MessageService>();
 
 var app = builder.Build();
 
@@ -75,6 +82,8 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     await DbSeeder.SeedRolesAsync(services);
 }
+
+app.MapHub<ChatHub>("/chatHub");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

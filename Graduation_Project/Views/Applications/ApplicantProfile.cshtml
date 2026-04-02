@@ -136,6 +136,13 @@
     </div>
 </div>
 
+<a asp-controller="Messages"
+   asp-action="Conversation"
+   asp-route-applicationId="@Model.ApplicationId"
+   class="btn btn-primary">
+    Mesajlar
+</a>
+
 <a asp-action="OpportunityApplicants"
    asp-route-opportunityId="@Model.OpportunityId"
    class="btn btn-secondary">

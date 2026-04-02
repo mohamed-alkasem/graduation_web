@@ -29,6 +29,8 @@ namespace Graduation_Project.Repositories
                     .ThenInclude(s => s.Projects)
                         .ThenInclude(p => p.ProjectEvaluation)
                 .Include(a => a.Opportunity)
+                    .ThenInclude(o => o.CompanyProfile)
+                        .ThenInclude(c => c.User)
                 .ToListAsync();
         }
 

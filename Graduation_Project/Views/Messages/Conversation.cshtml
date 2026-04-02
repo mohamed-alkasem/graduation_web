@@ -1,0 +1,142 @@
+﻿@model IEnumerable<GraduationProject.Models.Message>
+
+@{
+    ViewData["Title"] = "Mesajlar";
+    var applicationId = (int)ViewBag.ApplicationId;
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class="page-card mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 class="section-title mb-0">Mesajlar</h2>
+        <a asp-controller="Messages" asp-action="Index" class="btn btn-outline-light btn-sm">Tüm Konuşmalar</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success app-alert">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger app-alert">@TempData["ErrorMessage"]</div>
+}
+
+<div class="page-card">
+    <div id="chatBox" class="chat-box mb-4">
+        @if (!Model.Any())
+        {
+            <div class="text-muted">Henüz mesaj yok.</div>
+        }
+        else
+        {
+            @foreach (var message in Model)
+            {
+                var isMine = message.SenderUserId == currentUserId;
+
+                <div class="d-flex mb-3 @(isMine ? "justify-content-end" : "justify-content-start")">
+                    <div class="chat-bubble @(isMine ? "chat-bubble-mine" : "chat-bubble-other")">
+                        <div class="small text-muted mb-1">
+                            @(isMine ? "Siz" : (message.SenderUser?.FullName ?? "Kullanıcı"))
+                        </div>
+                        <div>@message.Content</div>
+                        <div class="small text-muted mt-2 text-end">
+                            @message.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <form asp-action="Send" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="applicationId" value="@applicationId" />
+
+        <div class="mb-3">
+            <label class="form-label">Mesajınız</label>
+            <textarea id="messageInput" name="content" class="form-control" rows="4" placeholder="Mesajınızı yazın..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Mesaj Gönder</button>
+    </form>
+</div>
+
+<style>
+    .chat-box {
+        max-height: 500px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .chat-bubble {
+        max-width: 75%;
+        padding: 14px 16px;
+        border-radius: 14px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        word-break: break-word;
+    }
+
+    .chat-bubble-mine {
+        background: #4b49ac;
+        color: #fff;
+    }
+
+    .chat-bubble-other {
+        background: #191c24;
+        color: #f5f5f5;
+        border: 1px solid rgba(255,255,255,.08);
+    }
+</style>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        const currentApplicationId = @applicationId;
+        const currentUserId = "@currentUserId";
+        const chatBox = document.getElementById("chatBox");
+
+        function scrollChatToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendMessage(data) {
+            const isMine = data.senderUserId === currentUserId;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = `d-flex mb-3 ${isMine ? "justify-content-end" : "justify-content-start"}`;
+
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${isMine ? "chat-bubble-mine" : "chat-bubble-other"}`;
+
+            bubble.innerHTML = `
+                <div class="small text-muted mb-1">${isMine ? "Siz" : "Karşı taraf"}</div>
+                <div>${data.content}</div>
+                <div class="small text-muted mt-2 text-end">${data.createdAt}</div>
+            `;
+
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+
+            scrollChatToBottom();
+        }
+
+        const conversationConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .withAutomaticReconnect()
+            .build();
+
+        conversationConnection.on("ReceiveMessage", function (data) {
+            if (data.applicationId === currentApplicationId) {
+                appendMessage(data);
+            }
+        });
+
+        conversationConnection.start()
+            .then(scrollChatToBottom)
+            .catch(function (err) {
+                console.error(err.toString());
+            });
+    </script>
+}
