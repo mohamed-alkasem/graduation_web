@@ -105,5 +105,58 @@ namespace GraduationProject.Controllers
         {
             return View();
         }
+        [AllowAnonymous]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return View(dto);
+
+            var exists = await _authService.UserExistsAsync(dto.Email);
+
+            if (!exists)
+            {
+                ModelState.AddModelError("", "Bu e-posta sistemde bulunamadı.");
+                return View(dto);
+            }
+
+            // نوجهه لصفحة تغيير كلمة السر
+            return RedirectToAction(nameof(ResetPassword), new { email = dto.Email });
+        }
+        [AllowAnonymous]
+        public IActionResult ResetPassword(string email)
+        {
+            var dto = new ResetPasswordDto
+            {
+                Email = email
+            };
+
+            return View(dto);
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+        {
+            if (!ModelState.IsValid)
+                return View(dto);
+
+            var success = await _authService.ResetPasswordAsync(dto.Email, dto.NewPassword);
+
+            if (!success)
+            {
+                ModelState.AddModelError("", "Şifre güncellenemedi.");
+                return View(dto);
+            }
+
+            TempData["SuccessMessage"] = "Şifreniz başarıyla güncellendi.";
+            return RedirectToAction(nameof(Login));
+        }
     }
 }
