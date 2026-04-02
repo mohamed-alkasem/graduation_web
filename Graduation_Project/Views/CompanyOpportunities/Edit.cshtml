@@ -1,9 +1,12 @@
-﻿@model GraduationProject.DTOs.Opportunity.UpdateOpportunityDto
+@model GraduationProject.DTOs.Opportunity.UpdateOpportunityDto
 @{
-    ViewData["Title"] = "تعديل الفرصة";
+    ViewData["Title"] = "Firsat Duzenle";
 }
 
-<h2 class="mb-4">تعديل الفرصة</h2>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="page-card">
+            <h2 class="section-title">Firsat Duzenle</h2>
 
 <form asp-action="Edit" method="post">
     @Html.AntiForgeryToken()
@@ -54,9 +57,12 @@
         <label asp-for="IsActive" class="form-check-label"></label>
     </div>
 
-    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
-    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+                <button type="submit" class="btn btn-primary">Degisiklikleri Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">Geri Don</a>
 </form>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

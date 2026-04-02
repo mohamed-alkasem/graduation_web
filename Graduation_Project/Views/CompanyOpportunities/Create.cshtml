@@ -1,10 +1,13 @@
-﻿@model GraduationProject.DTOs.Opportunity.CreateOpportunityDto
+@model GraduationProject.DTOs.Opportunity.CreateOpportunityDto
 
 @{
-    ViewData["Title"] = "إضافة فرصة";
+    ViewData["Title"] = "Yeni Firsat Ekle";
 }
 
-<h2 class="mb-4">إضافة فرصة جديدة</h2>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="page-card">
+            <h2 class="section-title">Yeni Firsat Ekle</h2>
 
 <form asp-action="Create" method="post">
     @Html.AntiForgeryToken()
@@ -47,9 +50,12 @@
         <span asp-validation-for="Deadline" class="text-danger"></span>
     </div>
 
-    <button type="submit" class="btn btn-success">حفظ</button>
-    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+                <button type="submit" class="btn btn-success">Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">Geri Don</a>
 </form>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

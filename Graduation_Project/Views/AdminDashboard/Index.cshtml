@@ -1,28 +1,31 @@
-﻿@model GraduationProject.ViewModels.Dashboard.AdminDashboardViewModel
+@model GraduationProject.ViewModels.Dashboard.AdminDashboardViewModel
 
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Yonetici Paneli";
 }
 
-<h2 class="mb-4">Admin Dashboard</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title">Yonetici Paneli</h2>
+    <p class="text-muted mb-0">Sistemdeki temel metrikleri bu alandan takip edebilirsiniz.</p>
+</div>
 
 <div class="row">
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Students</h5><h3>@Model.StudentsCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Ogrenciler</h5><h3>@Model.StudentsCount</h3></div></div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Companies</h5><h3>@Model.CompaniesCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Sirketler</h5><h3>@Model.CompaniesCount</h3></div></div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Pending Companies</h5><h3>@Model.PendingCompaniesCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Onay Bekleyen Sirketler</h5><h3>@Model.PendingCompaniesCount</h3></div></div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Projects</h5><h3>@Model.ProjectsCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Projeler</h5><h3>@Model.ProjectsCount</h3></div></div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Opportunities</h5><h3>@Model.OpportunitiesCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Firsatlar</h5><h3>@Model.OpportunitiesCount</h3></div></div>
     </div>
     <div class="col-md-4 mb-3">
-        <div class="card text-center"><div class="card-body"><h5>Applications</h5><h3>@Model.ApplicationsCount</h3></div></div>
+        <div class="card text-center"><div class="card-body"><h5>Basvurular</h5><h3>@Model.ApplicationsCount</h3></div></div>
     </div>
 </div>

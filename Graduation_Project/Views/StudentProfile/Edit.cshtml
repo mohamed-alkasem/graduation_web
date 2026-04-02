@@ -1,10 +1,10 @@
-﻿@model Graduation_Project.DTOs.Student.UpdateStudentProfileDto
+@model Graduation_Project.DTOs.Student.UpdateStudentProfileDto
 
 @{
     ViewData["Title"] = "Öğrenci Profilini Düzenle";
 }
 
-<h2 class="mb-4">Öğrenci Profilini Düzenle</h2>
+<h2 class="section-title mb-4">Ogrenci Profilini Duzenle</h2>
 
 <div class="row">
     <div class="col-md-8">
@@ -20,7 +20,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="PhoneNumber" class="form-label">Telefon Numarası</label>
+                <label asp-for="PhoneNumber" class="form-label">Telefon Numarasi</label>
                 <input asp-for="PhoneNumber" class="form-control" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
@@ -44,7 +44,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="AcademicYear" class="form-label">Sınıf / Akademik Yıl</label>
+                <label asp-for="AcademicYear" class="form-label">Sinif / Akademik Yil</label>
                 <input asp-for="AcademicYear" class="form-control" />
                 <span asp-validation-for="AcademicYear" class="text-danger"></span>
             </div>

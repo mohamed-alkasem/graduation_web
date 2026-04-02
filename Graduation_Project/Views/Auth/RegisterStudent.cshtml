@@ -1,13 +1,13 @@
-﻿@model GraduationProject.DTOs.Auth.RegisterStudentDto
+@model GraduationProject.DTOs.Auth.RegisterStudentDto
 
 @{
-    ViewData["Title"] = "Register Student";
+    ViewData["Title"] = "Ogrenci Kaydi";
 }
 
-<h2 class="mb-4">Student Registration</h2>
-
-<div class="row">
-    <div class="col-md-8">
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="page-card">
+            <h2 class="section-title">Ogrenci Kaydi</h2>
         <form asp-action="RegisterStudent" method="post">
             @Html.AntiForgeryToken()
 
@@ -73,8 +73,9 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-success">Register as Student</button>
+                <button type="submit" class="btn btn-success">Ogrenci Olarak Kaydol</button>
         </form>
+        </div>
     </div>
 </div>
 

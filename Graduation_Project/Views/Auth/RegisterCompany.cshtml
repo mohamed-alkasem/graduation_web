@@ -1,13 +1,13 @@
-﻿@model GraduationProject.DTOs.Auth.RegisterCompanyDto
+@model GraduationProject.DTOs.Auth.RegisterCompanyDto
 
 @{
-    ViewData["Title"] = "Register Company";
+    ViewData["Title"] = "Sirket Kaydi";
 }
 
-<h2 class="mb-4">Company Registration</h2>
-
-<div class="row">
-    <div class="col-md-8">
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="page-card">
+            <h2 class="section-title">Sirket Kaydi</h2>
         <form asp-action="RegisterCompany" method="post">
             @Html.AntiForgeryToken()
 
@@ -71,8 +71,9 @@
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Register as Company</button>
+                <button type="submit" class="btn btn-primary">Sirket Olarak Kaydol</button>
         </form>
+        </div>
     </div>
 </div>
 

@@ -1,14 +1,16 @@
-﻿@model IEnumerable<GraduationProject.Models.Notification>
+@model IEnumerable<GraduationProject.Models.Notification>
 
 @{
-    ViewData["Title"] = "Notifications";
+    ViewData["Title"] = "Bildirimler";
 }
 
-<h2 class="mb-4">Notifications</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title">Bildirimler</h2>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No notifications found.</div>
+    <div class="alert alert-info app-alert">Bildirim bulunamadi.</div>
 }
 else
 {
@@ -22,14 +24,14 @@ else
                 </div>
 
                 <p class="mb-1">@item.Message</p>
-                <small>Status: @(item.IsRead ? "Read" : "Unread")</small>
+                    <small>Durum: @(item.IsRead ? "Okundu" : "Okunmadi")</small>
 
                 @if (!item.IsRead)
                 {
                     <form asp-action="MarkAsRead" method="post" class="mt-2">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@item.Id" />
-                        <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Okundu Olarak Isle</button>
                     </form>
                 }
             </div>

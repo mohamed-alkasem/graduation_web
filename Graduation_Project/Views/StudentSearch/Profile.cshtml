@@ -1,4 +1,4 @@
-﻿@model GraduationProject.Models.StudentProfile
+@model GraduationProject.Models.StudentProfile
 
 @{
     ViewData["Title"] = "Öğrenci Profili";
@@ -9,16 +9,16 @@
 <div class="card mb-4">
     <div class="card-body">
         <h3>@Model.User?.FullName</h3>
-        <p><strong>Email:</strong> @Model.User?.Email</p>
-        <p><strong>Phone:</strong> @Model.User?.PhoneNumber</p>
-        <p><strong>University:</strong> @Model.University</p>
-        <p><strong>Faculty:</strong> @Model.Faculty</p>
-        <p><strong>Major:</strong> @Model.Major</p>
-        <p><strong>Academic Year:</strong> @Model.AcademicYear</p>
+        <p><strong>E-posta:</strong> @Model.User?.Email</p>
+        <p><strong>Telefon:</strong> @Model.User?.PhoneNumber</p>
+        <p><strong>Universite:</strong> @Model.University</p>
+        <p><strong>Fakulte:</strong> @Model.Faculty</p>
+        <p><strong>Bolum:</strong> @Model.Major</p>
+        <p><strong>Akademik Yil:</strong> @Model.AcademicYear</p>
 
         @if (!string.IsNullOrWhiteSpace(Model.Bio))
         {
-            <p><strong>Bio:</strong> @Model.Bio</p>
+            <p><strong>Biyografi:</strong> @Model.Bio</p>
         }
 
         @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
@@ -33,7 +33,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
         {
-            <p><strong>Portfolio:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
+            <p><strong>Portfolyo:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
         }
     </div>
 </div>
@@ -74,7 +74,7 @@
 
                     @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
                     {
-                        <p><strong>Repository:</strong> <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a></p>
+                        <p><strong>Depo:</strong> <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a></p>
                     }
 
                     @if (!string.IsNullOrWhiteSpace(project.DemoUrl))

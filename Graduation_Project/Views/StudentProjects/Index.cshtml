@@ -1,11 +1,11 @@
-﻿@model IEnumerable<GraduationProject.Models.Project>
+@model IEnumerable<GraduationProject.Models.Project>
 
 @{
     ViewData["Title"] = "Projelerim";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Projelerim</h2>
+    <h2 class="section-title mb-0">Projelerim</h2>
     <a asp-action="Create" class="btn btn-success">Yeni Proje Ekle</a>
 </div>
 
@@ -36,7 +36,9 @@
 }
 else
 {
-    <table class="table table-bordered table-striped">
+    <div class="page-card">
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle mb-0">
         <thead>
             <tr>
                 <th>Başlık</th>
@@ -66,8 +68,7 @@ else
                             <button type="submit" class="btn btn-sm btn-secondary">Değerlendir</button>
                         </form>
 
-                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
-                              onsubmit="return confirm('Bu projeyi silmek istediğinize emin misiniz?');">
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bu projeyi silmek istediginize emin misiniz?">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                         </form>
@@ -75,5 +76,5 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div></div>
 }

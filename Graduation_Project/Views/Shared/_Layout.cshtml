@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Graduation_Project</title>
+    <title>@ViewData["Title"] - Kariyer Köprüsü</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -11,23 +11,23 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Graduation_Project</a>
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">Kariyer Koprusu</a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
 
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -35,48 +35,48 @@
                             @if (User.IsInRole("Student"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="StudentDashboard" asp-action="Index">Student Dashboard</a>
+                                    <a class="nav-link" asp-controller="StudentDashboard" asp-action="Index">Ogrenci Paneli</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="StudentProjects" asp-action="Index">My Projects</a>
+                                    <a class="nav-link" asp-controller="StudentProjects" asp-action="Index">Projelerim</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Opportunities" asp-action="Index">Opportunities</a>
+                                    <a class="nav-link" asp-controller="Opportunities" asp-action="Index">Firsatlar</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Notifications" asp-action="Index">Notifications</a>
+                                    <a class="nav-link" asp-controller="Notifications" asp-action="Index">Bildirimler</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="StudentProfile" asp-action="Edit">My Profile</a>
+                                    <a class="nav-link" asp-controller="StudentProfile" asp-action="Edit">Profilim</a>
                                 </li>
                             }
 
                             @if (User.IsInRole("Company"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="CompanyDashboard" asp-action="Index">Company Dashboard</a>
+                                    <a class="nav-link" asp-controller="CompanyDashboard" asp-action="Index">Sirket Paneli</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="CompanyOpportunities" asp-action="Index">My Opportunities</a>
+                                    <a class="nav-link" asp-controller="CompanyOpportunities" asp-action="Index">Firsatlarim</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="CompanyProfile" asp-action="Edit">Company Profile</a>
+                                    <a class="nav-link" asp-controller="CompanyProfile" asp-action="Edit">Sirket Profili</a>
                                 </li>
                                 <a asp-controller="StudentSearch" asp-action="Index" class="btn btn-outline-primary">
-                                    search
+                                    Ogrenci Ara
                                 </a>
                                 <a asp-controller="CompanyOpportunities" asp-action="Index" class="btn btn-outline-success">
-                                   edit
+                                   Firsatlari Yonet
                                 </a>
                             }
 
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="AdminDashboard" asp-action="Index">Admin Dashboard</a>
+                                    <a class="nav-link" asp-controller="AdminDashboard" asp-action="Index">Yonetici Paneli</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Admin" asp-action="PendingCompanies">Pending Companies</a>
+                                    <a class="nav-link" asp-controller="Admin" asp-action="PendingCompanies">Onay Bekleyen Sirketler</a>
                                 </li>
                             }
                         }
@@ -86,25 +86,25 @@
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             <li class="nav-item d-flex align-items-center me-2">
-                                <span class="nav-link text-muted">Hello, @User.Identity.Name</span>
+                                <span class="nav-link text-muted">Merhaba, @User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-1">Logout</button>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm mt-1">Cikis Yap</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="Login">Login</a>
+                                <a class="nav-link" asp-controller="Auth" asp-action="Login">Giris Yap</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="RegisterStudent">Register Student</a>
+                                <a class="nav-link" asp-controller="Auth" asp-action="RegisterStudent">Ogrenci Kaydi</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Auth" asp-action="RegisterCompany">Register Company</a>
+                                <a class="nav-link" asp-controller="Auth" asp-action="RegisterCompany">Sirket Kaydi</a>
                             </li>
                         }
                     </ul>
@@ -113,18 +113,18 @@
         </nav>
     </header>
 
-    <div class="container">
+    <div class="container pb-4">
         <main role="main" class="pb-3">
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success">
+                <div class="alert alert-success shadow-sm app-alert" role="alert">
                     @TempData["SuccessMessage"]
                 </div>
             }
 
             @if (TempData["ErrorMessage"] != null)
             {
-                <div class="alert alert-danger">
+                <div class="alert alert-danger shadow-sm app-alert" role="alert">
                     @TempData["ErrorMessage"]
                 </div>
             }
@@ -133,9 +133,9 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted mt-4">
+    <footer class="border-top footer text-muted mt-5 py-3 bg-white">
         <div class="container">
-            &copy; 2026 - Graduation_Project
+            &copy; 2026 - Kariyer Koprusu
         </div>
     </footer>
 

@@ -1,10 +1,10 @@
-﻿@model GraduationProject.Models.Project
+@model GraduationProject.Models.Project
 
 @{
     ViewData["Title"] = "Proje Detayları";
 }
 
-<h2 class="mb-4">Proje Detayları</h2>
+<h2 class="section-title mb-4">Proje Detaylari</h2>
 
 <div class="card">
     <div class="card-body">
@@ -15,7 +15,7 @@
         @if (!string.IsNullOrWhiteSpace(Model.RepositoryUrl))
         {
             <p>
-                <strong>Repository:</strong>
+                <strong>Depo:</strong>
                 <a href="@Model.RepositoryUrl" target="_blank">@Model.RepositoryUrl</a>
             </p>
         }

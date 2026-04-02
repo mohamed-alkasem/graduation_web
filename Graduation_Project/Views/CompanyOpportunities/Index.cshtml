@@ -1,10 +1,13 @@
-﻿@model IEnumerable<GraduationProject.Models.Opportunity>
+@model IEnumerable<GraduationProject.Models.Opportunity>
 
 @{
     ViewData["Title"] = "Fırsat Yönetimi";
 }
 
-<h2 class="mb-4">Fırsat Yönetimi</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">Firsat Yonetimi</h2>
+    <a asp-action="Create" class="btn btn-primary">Yeni Firsat Ekle</a>
+</div>
 
 @if (TempData["SuccessMessage"] != null)
 {
@@ -13,23 +16,21 @@
     </div>
 }
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Yeni Fırsat Ekle</a>
-</p>
-
 @if (!Model.Any())
 {
-    <div class="alert alert-info">Henüz eklenmiş fırsat yok.</div>
+    <div class="alert alert-info app-alert">Henuz eklenmis firsat yok.</div>
 }
 else
 {
-    <table class="table table-bordered table-striped">
+    <div class="page-card">
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle mb-0">
         <thead>
             <tr>
                 <th>Başlık</th>
                 <th>Tür</th>
                 <th>Gerekli Yetenekler</th>
-                <th>Son Başvuru Tarihi</th>
+                <th>Son Basvuru Tarihi</th>
                 <th>Durum</th>
                 <th style="width: 320px;">İşlemler</th>
             </tr>
@@ -73,5 +74,5 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div></div>
 }

@@ -1,20 +1,13 @@
-﻿@model GraduationProject.DTOs.Auth.LoginDto
+@model GraduationProject.DTOs.Auth.LoginDto
 
 @{
     ViewData["Title"] = "Giriş Yap";
 }
 
-<h2 class="mb-4">Giriş Yap</h2>
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
-    </div>
-}
-
-<div class="row">
-    <div class="col-md-6">
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="page-card">
+            <h2 class="section-title">Giris Yap</h2>
         <form asp-action="Login" method="post">
             @Html.AntiForgeryToken()
 
@@ -27,7 +20,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Password" class="form-label">Şifre</label>
+                <label asp-for="Password" class="form-label">Sifre</label>
                 <input asp-for="Password" class="form-control" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
@@ -37,12 +30,13 @@
                 <label asp-for="RememberMe" class="form-check-label">Beni Hatırla</label>
             </div>
 
-            <button type="submit" class="btn btn-primary">Giriş Yap</button>
+                <button type="submit" class="btn btn-primary w-100">Giris Yap</button>
 
-            <div class="mt-3">
-                <a asp-action="ForgotPassword">Şifremi unuttum</a>
+                <div class="mt-3 text-center">
+                <a asp-action="ForgotPassword">Sifremi unuttum</a>
             </div>
         </form>
+        </div>
     </div>
 </div>
 

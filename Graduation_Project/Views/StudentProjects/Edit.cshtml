@@ -1,10 +1,10 @@
-﻿@model GraduationProject.DTOs.Project.UpdateProjectDto
+@model GraduationProject.DTOs.Project.UpdateProjectDto
 
 @{
     ViewData["Title"] = "Projeyi Düzenle";
 }
 
-<h2 class="mb-4">Projeyi Düzenle</h2>
+<h2 class="section-title mb-4">Projeyi Duzenle</h2>
 
 <div class="row">
     <div class="col-md-8">
@@ -28,13 +28,13 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="RepositoryUrl" class="form-label">Repository URL</label>
+                <label asp-for="RepositoryUrl" class="form-label">Depo Baglantisi</label>
                 <input asp-for="RepositoryUrl" class="form-control" />
                 <span asp-validation-for="RepositoryUrl" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="DemoUrl" class="form-label">Demo URL</label>
+                <label asp-for="DemoUrl" class="form-label">Demo Baglantisi</label>
                 <input asp-for="DemoUrl" class="form-control" />
                 <span asp-validation-for="DemoUrl" class="text-danger"></span>
             </div>

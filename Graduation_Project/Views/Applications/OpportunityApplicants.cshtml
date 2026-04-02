@@ -1,4 +1,4 @@
-﻿@model IEnumerable<GraduationProject.Models.Application>
+@model IEnumerable<GraduationProject.Models.Application>
 
 @{
     ViewData["Title"] = "Başvuranlar";
@@ -74,13 +74,20 @@ else
                             <select name="Status" class="form-select form-select-sm mb-2">
                                 @foreach (var status in Enum.GetValues(typeof(GraduationProject.Models.ApplicationStatus)))
                                 {
+                                    var statusLabel = status.ToString() switch
+                                    {
+                                        "Pending" => "Beklemede",
+                                        "Accepted" => "Kabul Edildi",
+                                        "Rejected" => "Reddedildi",
+                                        _ => status.ToString()
+                                    };
                                     if (status!.ToString() == item.Status.ToString())
                                     {
-                                        <option value="@status" selected>@status</option>
+                                        <option value="@status" selected>@statusLabel</option>
                                     }
                                     else
                                     {
-                                        <option value="@status">@status</option>
+                                        <option value="@status">@statusLabel</option>
                                     }
                                 }
                             </select>

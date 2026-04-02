@@ -1,34 +1,34 @@
-﻿@model Graduation_Project.ViewModels.Cv.CvViewModel
+@model Graduation_Project.ViewModels.Cv.CvViewModel
 
 @{
-    ViewData["Title"] = "CV Preview";
+    ViewData["Title"] = "CV Onizleme";
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>CV Preview</h2>
-    <a asp-action="DownloadCv" class="btn btn-success">Download PDF</a>
+    <h2 class="section-title mb-0">CV Onizleme</h2>
+    <a asp-action="DownloadCv" class="btn btn-success">PDF Indir</a>
 </div>
 
 <div class="card shadow-sm">
     <div class="card-body">
         <h2>@Model.FullName</h2>
-        <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
-        <p class="mb-1"><strong>Phone:</strong> @Model.PhoneNumber</p>
-        <p class="mb-1"><strong>University:</strong> @Model.University</p>
-        <p class="mb-1"><strong>Faculty:</strong> @Model.Faculty</p>
-        <p class="mb-3"><strong>Major:</strong> @Model.Major</p>
+        <p class="mb-1"><strong>E-posta:</strong> @Model.Email</p>
+        <p class="mb-1"><strong>Telefon:</strong> @Model.PhoneNumber</p>
+        <p class="mb-1"><strong>Universite:</strong> @Model.University</p>
+        <p class="mb-1"><strong>Fakulte:</strong> @Model.Faculty</p>
+        <p class="mb-3"><strong>Bolum:</strong> @Model.Major</p>
 
         @if (!string.IsNullOrWhiteSpace(Model.Bio))
         {
             <hr />
-            <h4>Profile Summary</h4>
+            <h4>Profil Ozeti</h4>
             <p>@Model.Bio</p>
         }
 
         @if (Model.Skills.Any())
         {
             <hr />
-            <h4>Skills</h4>
+            <h4>Yetenekler</h4>
             <ul>
                 @foreach (var skill in Model.Skills)
                 {
@@ -40,7 +40,7 @@
         @if (Model.Projects.Any())
         {
             <hr />
-            <h4>Projects</h4>
+            <h4>Projeler</h4>
 
             @foreach (var project in Model.Projects)
             {
@@ -50,7 +50,7 @@
 
                     @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
                     {
-                        <p><strong>Repository:</strong> @project.RepositoryUrl</p>
+                        <p><strong>Depo:</strong> @project.RepositoryUrl</p>
                     }
 
                     @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
@@ -66,7 +66,7 @@
                 !string.IsNullOrWhiteSpace(Model.PortfolioUrl))
         {
             <hr />
-            <h4>Links</h4>
+            <h4>Baglantilar</h4>
 
             @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
             {
@@ -80,7 +80,7 @@
 
             @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
             {
-                <p><strong>Portfolio:</strong> @Model.PortfolioUrl</p>
+                <p><strong>Portfolyo:</strong> @Model.PortfolioUrl</p>
             }
         }
     </div>

@@ -1,19 +1,19 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
 
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "Hata";
 }
 
-<div class="text-center mt-5">
-    <h1 class="text-danger">Something went wrong</h1>
-    <p class="lead">An error occurred while processing your request.</p>
+<div class="page-card text-center mt-4">
+    <h1 class="text-danger">Bir sorun olustu</h1>
+    <p class="lead">Istek islenirken beklenmeyen bir hata meydana geldi.</p>
 
     @if (Model.ShowRequestId)
     {
         <p>
-            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            <strong>Istek Numarasi:</strong> <code>@Model.RequestId</code>
         </p>
     }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Back to Home</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Ana Sayfaya Don</a>
 </div>

@@ -1,14 +1,16 @@
-﻿@model IEnumerable<GraduationProject.Models.Opportunity>
+@model IEnumerable<GraduationProject.Models.Opportunity>
 
 @{
-    ViewData["Title"] = "Opportunities";
+    ViewData["Title"] = "Firsatlar";
 }
 
-<h2 class="mb-4">Available Opportunities</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title">Mevcut Firsatlar</h2>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No opportunities available right now.</div>
+    <div class="alert alert-info app-alert">Su an aktif firsat bulunmuyor.</div>
 }
 else
 {
@@ -19,11 +21,11 @@ else
                 <div class="card h-100">
                     <div class="card-body">
                         <h4>@item.Title</h4>
-                        <p><strong>Type:</strong> @item.Type</p>
-                        <p><strong>Required Skills:</strong> @item.RequiredSkills</p>
-                        <p><strong>Deadline:</strong> @item.Deadline.ToString("yyyy-MM-dd")</p>
+                        <p><strong>Tur:</strong> @item.Type</p>
+                        <p><strong>Gerekli Yetenekler:</strong> @item.RequiredSkills</p>
+                        <p><strong>Son Basvuru:</strong> @item.Deadline.ToString("yyyy-MM-dd")</p>
 
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">View Details</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">Detaylari Gor</a>
                     </div>
                 </div>
             </div>

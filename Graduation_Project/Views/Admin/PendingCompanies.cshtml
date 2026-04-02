@@ -1,24 +1,28 @@
-﻿@model IEnumerable<GraduationProject.Models.CompanyProfile>
+@model IEnumerable<GraduationProject.Models.CompanyProfile>
 
 @{
-    ViewData["Title"] = "Pending Companies";
+    ViewData["Title"] = "Onay Bekleyen Sirketler";
 }
 
-<h2 class="mb-4">Pending Companies</h2>
+<div class="page-card mb-4">
+    <h2 class="section-title">Onay Bekleyen Sirketler</h2>
+</div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-success">No pending companies.</div>
+    <div class="alert alert-success app-alert">Onay bekleyen sirket bulunmuyor.</div>
 }
 else
 {
-    <table class="table table-bordered">
+    <div class="page-card">
+    <div class="table-responsive">
+    <table class="table table-bordered align-middle mb-0">
         <thead>
             <tr>
-                <th>Company Name</th>
-                <th>Industry</th>
-                <th>Email</th>
-                <th>Action</th>
+                <th>Sirket Adi</th>
+                <th>Sektor</th>
+                <th>E-posta</th>
+                <th>Islem</th>
             </tr>
         </thead>
         <tbody>
@@ -32,11 +36,11 @@ else
                         <form asp-action="ApproveCompany" method="post">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@company.Id" />
-                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                            <button type="submit" class="btn btn-success btn-sm">Onayla</button>
                         </form>
                     </td>
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div></div>
 }

@@ -1,19 +1,19 @@
-﻿@model GraduationProject.Models.Opportunity
+@model GraduationProject.Models.Opportunity
 
 @{
-    ViewData["Title"] = "Opportunity Details";
+    ViewData["Title"] = "Firsat Detaylari";
 }
 
-<h2 class="mb-4">Opportunity Details</h2>
+<h2 class="section-title mb-4">Firsat Detaylari</h2>
 
 <div class="card mb-4">
     <div class="card-body">
         <h3>@Model.Title</h3>
-        <p><strong>Description:</strong> @Model.Description</p>
-        <p><strong>Type:</strong> @Model.Type</p>
-        <p><strong>Required Skills:</strong> @Model.RequiredSkills</p>
-        <p><strong>Requirements:</strong> @Model.Requirements</p>
-        <p><strong>Deadline:</strong> @Model.Deadline.ToString("yyyy-MM-dd")</p>
+        <p><strong>Aciklama:</strong> @Model.Description</p>
+        <p><strong>Tur:</strong> @Model.Type</p>
+        <p><strong>Gerekli Yetenekler:</strong> @Model.RequiredSkills</p>
+        <p><strong>Kosullar:</strong> @Model.Requirements</p>
+        <p><strong>Son Basvuru:</strong> @Model.Deadline.ToString("yyyy-MM-dd")</p>
     </div>
 </div>
 
@@ -21,7 +21,7 @@
 {
     <div class="card">
         <div class="card-body">
-            <h4>Apply to this Opportunity</h4>
+            <h4>Bu Firsata Basvur</h4>
 
             <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
@@ -29,16 +29,16 @@
                 <input type="hidden" name="OpportunityId" value="@Model.Id" />
 
                 <div class="mb-3">
-                    <label class="form-label">Upload CV</label>
+                    <label class="form-label">CV Yukle</label>
                     <input type="file" name="cvFile" class="form-control" required />
                 </div>
 
                 <div class="form-check mb-3">
                     <input type="checkbox" name="IsBlindApplication" value="true" class="form-check-input" id="blindMode" />
-                    <label class="form-check-label" for="blindMode">Apply in Blind Mode</label>
+                    <label class="form-check-label" for="blindMode">Gizli Basvuru Yap</label>
                 </div>
 
-                <button type="submit" class="btn btn-success">Apply Now</button>
+                <button type="submit" class="btn btn-success">Basvuruyu Gonder</button>
             </form>
         </div>
     </div>

@@ -1,4 +1,4 @@
-﻿@model Graduation_Project.ViewModels.Applications.ApplicantProfileViewModel
+@model Graduation_Project.ViewModels.Applications.ApplicantProfileViewModel
 
 @{
     ViewData["Title"] = "Aday Profili";
@@ -50,7 +50,7 @@
 
         @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
         {
-            <p><strong>Portfolio:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
+            <p><strong>Portfolyo:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
         }
 
         <p>
@@ -99,7 +99,7 @@
                     @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
                     {
                         <p>
-                            <strong>Repository:</strong>
+                            <strong>Depo:</strong>
                             <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a>
                         </p>
                     }

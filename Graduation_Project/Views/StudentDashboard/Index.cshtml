@@ -1,24 +1,21 @@
-﻿@model GraduationProject.ViewModels.Dashboard.StudentDashboardViewModel
+@model GraduationProject.ViewModels.Dashboard.StudentDashboardViewModel
 
 @{
-    ViewData["Title"] = "Student Dashboard";
+    ViewData["Title"] = "Ogrenci Paneli";
 }
 
-<h2 class="mb-4">Student Dashboard</h2>
-
-<div class="card mb-4">
-    <div class="card-body">
+<div class="page-card mb-4">
+    <h2 class="section-title">Ogrenci Paneli</h2>
         <h4>@Model.FullName</h4>
-        <p class="mb-1"><strong>University:</strong> @Model.University</p>
-        <p class="mb-1"><strong>Major:</strong> @Model.Major</p>
-    </div>
+    <p class="mb-1"><strong>Universite:</strong> @Model.University</p>
+    <p class="mb-1"><strong>Bolum:</strong> @Model.Major</p>
 </div>
 
 <div class="row">
     <div class="col-md-4 mb-3">
         <div class="card text-center">
             <div class="card-body">
-                <h5>Projects</h5>
+                <h5>Projeler</h5>
                 <h3>@Model.ProjectsCount</h3>
             </div>
         </div>
@@ -27,7 +24,7 @@
     <div class="col-md-4 mb-3">
         <div class="card text-center">
             <div class="card-body">
-                <h5>Applications</h5>
+                <h5>Basvurular</h5>
                 <h3>@Model.ApplicationsCount</h3>
             </div>
         </div>
@@ -36,7 +33,7 @@
     <div class="col-md-4 mb-3">
         <div class="card text-center">
             <div class="card-body">
-                <h5>Unread Notifications</h5>
+                <h5>Okunmamis Bildirimler</h5>
                 <h3>@Model.NotificationsCount</h3>
             </div>
         </div>
