@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Layout_AppName" xml:space="preserve">
+    <value>Kariyer Köprüsü</value>
+  </data>
+  <data name="Layout_AppShort" xml:space="preserve">
+    <value>KK</value>
+  </data>
+  <data name="Layout_Guest" xml:space="preserve">
+    <value>Misafir</value>
+  </data>
+  <data name="Layout_ActiveUser" xml:space="preserve">
+    <value>Aktif Kullanıcı</value>
+  </data>
+  <data name="Layout_SessionClosed" xml:space="preserve">
+    <value>Oturum Kapalı</value>
+  </data>
+  <data name="Layout_NavCategory" xml:space="preserve">
+    <value>Navigasyon</value>
+  </data>
+  <data name="Nav_Home" xml:space="preserve">
+    <value>Ana Sayfa</value>
+  </data>
+  <data name="Nav_Privacy" xml:space="preserve">
+    <value>Gizlilik</value>
+  </data>
+  <data name="Nav_StudentDashboard" xml:space="preserve">
+    <value>Öğrenci Paneli</value>
+  </data>
+  <data name="Nav_MyProjects" xml:space="preserve">
+    <value>Projelerim</value>
+  </data>
+  <data name="Nav_Opportunities" xml:space="preserve">
+    <value>Fırsatlar</value>
+  </data>
+  <data name="Nav_MyProfile" xml:space="preserve">
+    <value>Profilim</value>
+  </data>
+  <data name="Nav_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Nav_CompanyDashboard" xml:space="preserve">
+    <value>Şirket Paneli</value>
+  </data>
+  <data name="Nav_OpportunityMgmt" xml:space="preserve">
+    <value>Fırsat Yönetimi</value>
+  </data>
+  <data name="Nav_StudentSearch" xml:space="preserve">
+    <value>Öğrenci Arama</value>
+  </data>
+  <data name="Nav_CompanyProfile" xml:space="preserve">
+    <value>Şirket Profili</value>
+  </data>
+  <data name="Nav_AdminDashboard" xml:space="preserve">
+    <value>Yönetici Paneli</value>
+  </data>
+  <data name="Nav_CompanyApprovals" xml:space="preserve">
+    <value>Şirket Onayları</value>
+  </data>
+  <data name="Nav_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Topbar_Hello" xml:space="preserve">
+    <value>Merhaba,</value>
+  </data>
+  <data name="Btn_Logout" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Btn_Login" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Tooltip_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Tooltip_Messages" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Footer_Copyright" xml:space="preserve">
+    <value>Tüm hakları saklıdır © 2026 Kariyer Köprüsü</value>
+  </data>
+  <data name="Footer_Template" xml:space="preserve">
+    <value>Corona Free Dark Şablonu</value>
+  </data>
+  <data name="Swal_NewMessage" xml:space="preserve">
+    <value>Yeni mesaj alındı</value>
+  </data>
+  <data name="Title_Home_Index" xml:space="preserve">
+    <value>Ana Sayfa</value>
+  </data>
+  <data name="Title_Home_Privacy" xml:space="preserve">
+    <value>Gizlilik</value>
+  </data>
+  <data name="Title_Home_Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="Title_Shared_Error" xml:space="preserve">
+    <value>Hata</value>
+  </data>
+  <data name="Title_Auth_Login" xml:space="preserve">
+    <value>Giriş Yap</value>
+  </data>
+  <data name="Title_Auth_RegisterStudent" xml:space="preserve">
+    <value>Öğrenci Kaydı</value>
+  </data>
+  <data name="Title_Auth_RegisterCompany" xml:space="preserve">
+    <value>Şirket Kaydı</value>
+  </data>
+  <data name="Title_Auth_ForgotPassword" xml:space="preserve">
+    <value>Şifremi Unuttum</value>
+  </data>
+  <data name="Title_Auth_ResetPassword" xml:space="preserve">
+    <value>Şifre Sıfırla</value>
+  </data>
+  <data name="Title_Auth_AccessDenied" xml:space="preserve">
+    <value>Erişim Engellendi</value>
+  </data>
+  <data name="Title_StudentDashboard" xml:space="preserve">
+    <value>Öğrenci Paneli</value>
+  </data>
+  <data name="Title_StudentProjects_Index" xml:space="preserve">
+    <value>Projelerim</value>
+  </data>
+  <data name="Title_StudentProjects_Create" xml:space="preserve">
+    <value>Yeni Proje Ekle</value>
+  </data>
+  <data name="Title_StudentProjects_Edit" xml:space="preserve">
+    <value>Projeyi Düzenle</value>
+  </data>
+  <data name="Title_StudentProjects_Details" xml:space="preserve">
+    <value>Proje Detayları</value>
+  </data>
+  <data name="Title_StudentProfile_Edit" xml:space="preserve">
+    <value>Öğrenci Profilini Düzenle</value>
+  </data>
+  <data name="Title_StudentProfile_PreviewCv" xml:space="preserve">
+    <value>CV Önizleme</value>
+  </data>
+  <data name="Title_Opportunities_Index" xml:space="preserve">
+    <value>Fırsatlar</value>
+  </data>
+  <data name="Title_Opportunities_Details" xml:space="preserve">
+    <value>Fırsat Detayları</value>
+  </data>
+  <data name="Title_CompanyDashboard" xml:space="preserve">
+    <value>Şirket Paneli</value>
+  </data>
+  <data name="Title_CompanyOpportunities_Index" xml:space="preserve">
+    <value>Fırsat Yönetimi</value>
+  </data>
+  <data name="Title_CompanyOpportunities_Create" xml:space="preserve">
+    <value>Yeni Fırsat Ekle</value>
+  </data>
+  <data name="Title_CompanyOpportunities_Edit" xml:space="preserve">
+    <value>Fırsat Düzenle</value>
+  </data>
+  <data name="Title_CompanyProfile_Edit" xml:space="preserve">
+    <value>Şirket Profilini Düzenle</value>
+  </data>
+  <data name="Title_StudentSearch_Index" xml:space="preserve">
+    <value>Öğrenci Arama</value>
+  </data>
+  <data name="Title_StudentSearch_Profile" xml:space="preserve">
+    <value>Öğrenci Profili</value>
+  </data>
+  <data name="Title_Notifications_Index" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Title_Applications_OpportunityApplicants" xml:space="preserve">
+    <value>Başvuranlar</value>
+  </data>
+  <data name="Title_Applications_ApplicantProfile" xml:space="preserve">
+    <value>Aday Profili</value>
+  </data>
+  <data name="Title_Admin_PendingCompanies" xml:space="preserve">
+    <value>Onay Bekleyen Şirketler</value>
+  </data>
+  <data name="Title_AdminDashboard" xml:space="preserve">
+    <value>Yönetici Paneli</value>
+  </data>
+  <data name="Title_Messages_Index" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Title_Messages_Conversation" xml:space="preserve">
+    <value>Mesajlar</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>Bu alan zorunludur.</value>
+  </data>
+  <data name="Validation_Email" xml:space="preserve">
+    <value>Geçerli bir e-posta adresi giriniz.</value>
+  </data>
+  <data name="Validation_Phone" xml:space="preserve">
+    <value>Geçerli bir telefon numarası giriniz.</value>
+  </data>
+  <data name="Validation_Url" xml:space="preserve">
+    <value>Geçerli bir URL giriniz.</value>
+  </data>
+  <data name="Validation_Compare_Password" xml:space="preserve">
+    <value>Şifreler eşleşmiyor.</value>
+  </data>
+  <data name="Privacy_Heading" xml:space="preserve">
+    <value>Gizlilik Politikası</value>
+  </data>
+  <data name="Privacy_P1" xml:space="preserve">
+    <value>Bu platform; hesap bilgileri, proje verileri, CV dosyaları ve başvuru kayıtlarını yalnızca hizmetin sunulması amacıyla saklar.</value>
+  </data>
+  <data name="Privacy_P2" xml:space="preserve">
+    <value>Gizli başvuru modu etkinleştirildiğinde kişisel bilgiler şirketlerden gizlenebilir.</value>
+  </data>
+  <data name="Privacy_P3" xml:space="preserve">
+    <value>Yapay zeka tabanlı değerlendirmeler karar destek amacıyla kullanılır ve yetkili kullanıcılar tarafından incelenmelidir.</value>
+  </data>
+  <data name="Error_RequestFailed" xml:space="preserve">
+    <value>İstek işlenirken bir hata oluştu.</value>
+  </data>
+  <data name="Error_RequestIdLabel" xml:space="preserve">
+    <value>İstek Numarası:</value>
+  </data>
+  <data name="Error_DevHeading" xml:space="preserve">
+    <value>Geliştirme Modu</value>
+  </data>
+  <data name="Error_DevP1" xml:space="preserve">
+    <value>Development ortamı aktif olduğunda hataya dair daha ayrıntılı bilgi görüntülenir.</value>
+  </data>
+  <data name="Error_DevP2" xml:space="preserve">
+    <value>Canlı ortamlarda Development modu açık olmamalıdır. Bu durum son kullanıcılara hassas hata ayrıntılarının gösterilmesine neden olabilir.</value>
+  </data>
+  <data name="Heading_Opportunities_Index" xml:space="preserve">
+    <value>Mevcut Fırsatlar</value>
+  </data>
+  <data name="Heading_ForgotPassword" xml:space="preserve">
+    <value>Şifre Sıfırlama</value>
+  </data>
+  <data name="Heading_ResetPassword" xml:space="preserve">
+    <value>Yeni Şifre Belirle</value>
+  </data>
+  <data name="Btn_Continue" xml:space="preserve">
+    <value>Devam Et</value>
+  </data>
+  <data name="Btn_UpdatePassword" xml:space="preserve">
+    <value>Şifreyi Güncelle</value>
+  </data>
+  <data name="Link_ForgotPassword" xml:space="preserve">
+    <value>Şifremi unuttum</value>
+  </data>
+  <data name="AccessDenied_Heading" xml:space="preserve">
+    <value>Erişim Engellendi</value>
+  </data>
+  <data name="AccessDenied_Message" xml:space="preserve">
+    <value>Bu sayfayı görüntülemek için yeterli yetkiniz bulunmuyor.</value>
+  </data>
+  <data name="Btn_BackHome" xml:space="preserve">
+    <value>Ana Sayfaya Dön</value>
+  </data>
+  <data name="Btn_RegisterAsStudent" xml:space="preserve">
+    <value>Öğrenci Olarak Kaydol</value>
+  </data>
+  <data name="Js_ConfirmDefault" xml:space="preserve">
+    <value>Bu işlemi onaylıyor musunuz?</value>
+  </data>
+  <data name="Js_LogoutTitle" xml:space="preserve">
+    <value>Çıkış yapmak istiyor musunuz?</value>
+  </data>
+  <data name="Js_LogoutText" xml:space="preserve">
+    <value>Oturumunuz güvenli şekilde kapatılacaktır.</value>
+  </data>
+  <data name="Js_LogoutConfirm" xml:space="preserve">
+    <value>Evet, çıkış yap</value>
+  </data>
+  <data name="Js_LogoutCancel" xml:space="preserve">
+    <value>Vazgeç</value>
+  </data>
+  <data name="Js_Processing" xml:space="preserve">
+    <value>İşleniyor...</value>
+  </data>
+</root>
