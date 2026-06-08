@@ -1,4 +1,5 @@
 @model GraduationProject.DTOs.Opportunity.UpdateOpportunityDto
+
 @{
     ViewData["Title"] = "Firsat Duzenle";
 }
@@ -17,48 +18,55 @@
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
     <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
-        <input asp-for="Title" class="form-control" />
+        <label asp-for="Title" class="form-label">İlan Başlığı</label>
+        <input asp-for="Title" class="form-control" placeholder="Pozisyon veya staj adını girin" />
         <span asp-validation-for="Title" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Description" class="form-label"></label>
+        <label asp-for="Description" class="form-label">İlan Açıklaması</label>
         <textarea asp-for="Description" class="form-control" rows="4"></textarea>
         <span asp-validation-for="Description" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Type" class="form-label"></label>
-        <input asp-for="Type" class="form-control" />
+        <label asp-for="Type" class="form-label">Fırsat Türü</label>
+        <select asp-for="Type" class="form-select">
+            <option value="Job">İş İlanı</option>
+            <option value="InternshipShort">Kısa Süreli Staj</option>
+            <option value="InternshipLong">Uzun Süreli Staj</option>
+        </select>
         <span asp-validation-for="Type" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="RequiredSkills" class="form-label"></label>
-        <textarea asp-for="RequiredSkills" class="form-control" rows="3"></textarea>
+        <label asp-for="RequiredSkills" class="form-label">Gerekli Yetenekler</label>
+        <textarea asp-for="RequiredSkills" class="form-control" rows="3" placeholder="Örn: C#, SQL, React (virgülle ayırın)"></textarea>
+        <div class="form-text">Yetenekleri virgülle ayırarak yazınız.</div>
         <span asp-validation-for="RequiredSkills" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Requirements" class="form-label"></label>
+        <label asp-for="Requirements" class="form-label">Gereksinimler / Koşullar</label>
         <textarea asp-for="Requirements" class="form-control" rows="3"></textarea>
         <span asp-validation-for="Requirements" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Deadline" class="form-label"></label>
+        <label asp-for="Deadline" class="form-label">Son Başvuru Tarihi</label>
         <input asp-for="Deadline" type="date" class="form-control" />
         <span asp-validation-for="Deadline" class="text-danger"></span>
     </div>
 
-    <div class="form-check mb-3">
+    <div class="form-check mb-4">
         <input asp-for="IsActive" class="form-check-input" />
-        <label asp-for="IsActive" class="form-check-label"></label>
+        <label asp-for="IsActive" class="form-check-label">İlan Aktif</label>
     </div>
 
-                <button type="submit" class="btn btn-primary">Degisiklikleri Kaydet</button>
-                <a asp-action="Index" class="btn btn-secondary">Geri Don</a>
+    <button type="submit" class="btn btn-primary btn-icon-text">
+        <i class="mdi mdi-check-circle-outline"></i>Değişiklikleri Kaydet
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Geri Dön</a>
 </form>
         </div>
     </div>

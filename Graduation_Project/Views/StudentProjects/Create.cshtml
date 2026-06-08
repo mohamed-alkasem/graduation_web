@@ -14,36 +14,40 @@
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="Title" class="form-label"></label>
-                <input asp-for="Title" class="form-control" />
+                <label asp-for="Title" class="form-label">Proje Başlığı</label>
+                <input asp-for="Title" class="form-control" placeholder="Projenizin adını girin" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <label asp-for="Description" class="form-label">Proje Açıklaması</label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Projenizi kısaca tanıtın..."></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="RepositoryUrl" class="form-label"></label>
-                <input asp-for="RepositoryUrl" class="form-control" />
+                <label asp-for="RepositoryUrl" class="form-label">Depo Bağlantısı (GitHub, GitLab...)</label>
+                <input asp-for="RepositoryUrl" class="form-control" placeholder="https://github.com/..." />
                 <span asp-validation-for="RepositoryUrl" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="DemoUrl" class="form-label"></label>
-                <input asp-for="DemoUrl" class="form-control" />
+                <label asp-for="DemoUrl" class="form-label">Demo Bağlantısı</label>
+                <input asp-for="DemoUrl" class="form-control" placeholder="https://..." />
                 <span asp-validation-for="DemoUrl" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="ProjectFile" class="form-label"></label>
+            <div class="mb-4">
+                <label asp-for="ProjectFile" class="form-label">Proje Dosyası (İsteğe bağlı)</label>
                 <input asp-for="ProjectFile" type="file" class="form-control" />
+                <div class="form-text">ZIP, PDF veya benzeri dosya yükleyebilirsiniz.</div>
                 <span asp-validation-for="ProjectFile" class="text-danger"></span>
             </div>
 
-                <button type="submit" class="btn btn-primary">Projeyi Kaydet</button>
+            <button type="submit" class="btn btn-primary btn-icon-text">
+                <i class="mdi mdi-check-circle-outline"></i>Projeyi Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">Geri Dön</a>
         </form>
         </div>
     </div>

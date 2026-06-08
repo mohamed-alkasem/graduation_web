@@ -55,7 +55,21 @@ else
 
                     <td><span class="badge badge-soft-info">@item.MatchPercentage%</span></td>
                     <td>@(item.IsBlindApplication ? "Evet" : "Hayır")</td>
-                    <td><span class="badge badge-soft-success">@item.Status</span></td>
+                    <td>
+                        @{
+                            var currentStatusTr = item.Status.ToString() switch
+                            {
+                                "Pending" => ("Beklemede", "badge-soft-warning"),
+                                "UnderReview" => ("Incelemede", "badge-soft-info"),
+                                "Shortlisted" => ("On Elemeyi Gecti", "badge-soft-info"),
+                                "InterviewScheduled" => ("Mulakat Planlandı", "badge-soft-info"),
+                                "Accepted" => ("Kabul Edildi", "badge-soft-success"),
+                                "Rejected" => ("Reddedildi", "badge-soft-danger"),
+                                _ => (item.Status.ToString(), "badge-soft-warning")
+                            };
+                        }
+                        <span class="badge @currentStatusTr.Item2">@currentStatusTr.Item1</span>
+                    </td>
                     <td><strong>@score</strong></td>
 
                     <td>
@@ -84,6 +98,9 @@ else
                                     var statusLabel = status.ToString() switch
                                     {
                                         "Pending" => "Beklemede",
+                                        "UnderReview" => "Incelemede",
+                                        "Shortlisted" => "Ön Elemeyi Geçti",
+                                        "InterviewScheduled" => "Mülakat Planlandı",
                                         "Accepted" => "Kabul Edildi",
                                         "Rejected" => "Reddedildi",
                                         _ => status.ToString()

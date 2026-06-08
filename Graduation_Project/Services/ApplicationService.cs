@@ -44,8 +44,12 @@ namespace Graduation_Project.Services
             if (student is null)
                 return false;
 
+            var effectiveCvText = string.IsNullOrWhiteSpace(cvText)
+                ? "CV dosyası yüklendi ancak metin çıkarılamadı."
+                : cvText;
+
             var matchResult = await _aiEvaluationService.MatchCvToOpportunityAsync(
-                cvText,
+                effectiveCvText,
                 opportunity.Description,
                 opportunity.RequiredSkills);
 
@@ -99,10 +103,21 @@ namespace Graduation_Project.Services
 
             if (applicationWithData is not null)
             {
+                var statusTr = status switch
+                {
+                    ApplicationStatus.Pending => "Beklemede",
+                    ApplicationStatus.UnderReview => "İncelemede",
+                    ApplicationStatus.Shortlisted => "Ön Elemeyi Geçti",
+                    ApplicationStatus.InterviewScheduled => "Mülakat Planlandı",
+                    ApplicationStatus.Accepted => "Kabul Edildi",
+                    ApplicationStatus.Rejected => "Reddedildi",
+                    _ => status.ToString()
+                };
+
                 await _notificationService.CreateAsync(
                     applicationWithData.StudentProfile.UserId,
-                    "istek durumuyla ilgili güncelleme",
-                    $"isteğinizin durumu güncellendi.: {status}",
+                    "Başvuru Durumu Güncellendi",
+                    $"Başvurunuzun durumu güncellendi: {statusTr}",
                     NotificationType.ApplicationUpdate);
             }
         }

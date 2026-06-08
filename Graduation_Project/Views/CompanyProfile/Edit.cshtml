@@ -14,42 +14,44 @@
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label asp-for="FullName" class="form-label"></label>
-                <input asp-for="FullName" class="form-control" />
+                <label asp-for="FullName" class="form-label">Yetkili Ad Soyad</label>
+                <input asp-for="FullName" class="form-control" placeholder="Yetkili kişinin adı soyadı" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="PhoneNumber" class="form-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
+                <label asp-for="PhoneNumber" class="form-label">İletişim Telefonu</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="0XXX XXX XX XX" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="CompanyName" class="form-label"></label>
-                <input asp-for="CompanyName" class="form-control" />
+                <label asp-for="CompanyName" class="form-label">Şirket Adı</label>
+                <input asp-for="CompanyName" class="form-control" placeholder="Şirketinizin resmi adı" />
                 <span asp-validation-for="CompanyName" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Industry" class="form-label"></label>
-                <input asp-for="Industry" class="form-control" />
+                <label asp-for="Industry" class="form-label">Sektör</label>
+                <input asp-for="Industry" class="form-control" placeholder="Örn: Yazılım, Finans, Sağlık" />
                 <span asp-validation-for="Industry" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                <label asp-for="Description" class="form-label">Şirket Hakkında</label>
+                <textarea asp-for="Description" class="form-control" rows="5" placeholder="Şirketinizi kısaca tanıtın..."></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="WebsiteUrl" class="form-label"></label>
-                <input asp-for="WebsiteUrl" class="form-control" />
+            <div class="mb-4">
+                <label asp-for="WebsiteUrl" class="form-label">Web Sitesi</label>
+                <input asp-for="WebsiteUrl" class="form-control" placeholder="https://www.sirket.com" />
                 <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Degisiklikleri Kaydet</button>
+            <button type="submit" class="btn btn-primary btn-icon-text">
+                <i class="mdi mdi-check-circle-outline"></i>Değişiklikleri Kaydet
+            </button>
         </form>
         </div>
     </div>

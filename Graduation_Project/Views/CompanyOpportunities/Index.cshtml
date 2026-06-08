@@ -40,7 +40,18 @@ else
             {
                 <tr>
                     <td>@item.Title</td>
-                    <td>@item.Type</td>
+                    <td>
+                        @{
+                            var typeTr = item.Type.ToString() switch
+                            {
+                                "Job" => "Is Ilani",
+                                "InternshipShort" => "Kisa Staj",
+                                "InternshipLong" => "Uzun Staj",
+                                _ => item.Type.ToString()
+                            };
+                        }
+                        <span class="badge badge-soft-info">@typeTr</span>
+                    </td>
                     <td>@item.RequiredSkills</td>
                     <td>@item.Deadline.ToString("yyyy-MM-dd")</td>
                     <td>
