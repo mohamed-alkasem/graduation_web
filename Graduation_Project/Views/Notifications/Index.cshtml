@@ -2,15 +2,25 @@
 
 @{
     ViewData["Title"] = "Bildirimler";
+    var unread = Model.Count(x => !x.IsRead);
 }
 
-<div class="page-card mb-4">
-    <h2 class="section-title">Bildirimler</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">
+        Bildirimler
+        @if (unread > 0)
+        {
+            <span class="badge badge-soft-danger ms-2">@unread okunmamış</span>
+        }
+    </h2>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info app-alert">Bildirim bulunamadi.</div>
+    <div class="page-card text-center py-5">
+        <i class="mdi mdi-bell-off-outline" style="font-size:3rem; color:#4b49ac;"></i>
+        <p class="mt-3 text-muted mb-0">Henüz bildirim yok.</p>
+    </div>
 }
 else
 {
@@ -18,23 +28,43 @@ else
     <div class="list-group">
         @foreach (var item in Model)
         {
-            <div class="list-group-item mb-2 rounded">
-                <div class="d-flex justify-content-between">
-                    <h5 class="mb-1">@item.Title</h5>
-                    <small class="text-muted">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+            var typeIcon = item.Type.ToString() switch
+            {
+                "ApplicationUpdate" => "mdi-briefcase-check-outline",
+                "Interview" => "mdi-calendar-account-outline",
+                "Opportunity" => "mdi-bullhorn-outline",
+                _ => "mdi-bell-outline"
+            };
+
+            <div class="list-group-item mb-2 rounded @(!item.IsRead ? "border-start border-primary border-3" : "")">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex gap-3 align-items-start">
+                        <div style="width:38px; height:38px; border-radius:10px; background:rgba(75,73,172,.15); display:flex; align-items:center; justify-content:center; color:#7a78ff; flex-shrink:0;">
+                            <i class="mdi @typeIcon"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">@item.Title
+                                @if (!item.IsRead)
+                                {
+                                    <span class="badge badge-soft-info ms-1" style="font-size:.7rem;">Yeni</span>
+                                }
+                            </h6>
+                            <p class="mb-1 text-muted" style="font-size:.88rem;">@item.Message</p>
+                            <small class="text-muted"><i class="mdi mdi-clock-outline me-1"></i>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                    </div>
+
+                    @if (!item.IsRead)
+                    {
+                        <form asp-action="MarkAsRead" method="post" class="ms-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary btn-icon-text">
+                                <i class="mdi mdi-check"></i>Okundu
+                            </button>
+                        </form>
+                    }
                 </div>
-
-                <p class="mb-1">@item.Message</p>
-                <small>Durum: <span class="badge @(item.IsRead ? "badge-soft-success" : "badge-soft-info")">@(item.IsRead ? "Okundu" : "Okunmadi")</span></small>
-
-                @if (!item.IsRead)
-                {
-                    <form asp-action="MarkAsRead" method="post" class="mt-2">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <button type="submit" class="btn btn-sm btn-outline-primary btn-icon-text"><i class="mdi mdi-check-circle-outline"></i>Okundu Olarak Isle</button>
-                    </form>
-                }
             </div>
         }
     </div></div>

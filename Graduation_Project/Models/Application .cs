@@ -12,6 +12,7 @@ namespace GraduationProject.Models
 
         public string CvFilePath { get; set; } = string.Empty;
         public decimal MatchPercentage { get; set; }
+        public string? MatchSummary { get; set; }
 
         public bool IsBlindApplication { get; set; } = false;
 

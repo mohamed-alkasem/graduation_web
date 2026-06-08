@@ -15,59 +15,59 @@
 
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label asp-for="FullName" class="form-label"></label>
-                    <input asp-for="FullName" class="form-control" />
+                    <label asp-for="FullName" class="form-label">Yetkili Ad Soyad</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Yetkili kişinin adı soyadı" />
                     <span asp-validation-for="FullName" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" />
+                    <label asp-for="Email" class="form-label">Kurumsal E-posta</label>
+                    <input asp-for="Email" class="form-control" placeholder="ornek@sirket.com" />
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" class="form-control" />
+                    <label asp-for="Password" class="form-label">Şifre</label>
+                    <input asp-for="Password" class="form-control" placeholder="En az 6 karakter" />
                     <span asp-validation-for="Password" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label asp-for="ConfirmPassword" class="form-label"></label>
-                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" />
                     <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
-                <label asp-for="CompanyName" class="form-label"></label>
-                <input asp-for="CompanyName" class="form-control" />
+                <label asp-for="CompanyName" class="form-label">Şirket Adı</label>
+                <input asp-for="CompanyName" class="form-control" placeholder="Şirketinizin resmi adı" />
                 <span asp-validation-for="CompanyName" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Industry" class="form-label"></label>
-                <input asp-for="Industry" class="form-control" />
+                <label asp-for="Industry" class="form-label">Sektör</label>
+                <input asp-for="Industry" class="form-control" placeholder="Örn: Yazılım, Finans, Sağlık" />
                 <span asp-validation-for="Industry" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <label asp-for="Description" class="form-label">Şirket Hakkında</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Şirketinizi kısaca tanıtın..."></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="WebsiteUrl" class="form-label"></label>
-                <input asp-for="WebsiteUrl" class="form-control" />
+                <label asp-for="WebsiteUrl" class="form-label">Web Sitesi</label>
+                <input asp-for="WebsiteUrl" class="form-control" placeholder="https://www.sirket.com" />
                 <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="PhoneNumber" class="form-label"></label>
-                <input asp-for="PhoneNumber" class="form-control" />
+                <label asp-for="PhoneNumber" class="form-label">İletişim Telefonu</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="0XXX XXX XX XX" />
                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
             </div>
 

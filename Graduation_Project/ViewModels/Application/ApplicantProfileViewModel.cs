@@ -23,6 +23,7 @@ namespace Graduation_Project.ViewModels.Applications
         public string? PortfolioUrl { get; set; }
 
         public decimal MatchPercentage { get; set; }
+        public string? MatchSummary { get; set; }
         public string CvFilePath { get; set; } = string.Empty;
 
         public List<string> Skills { get; set; } = new();

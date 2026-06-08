@@ -2,149 +2,208 @@
 
 @{
     ViewData["Title"] = "Aday Profili";
+    var matchScore = (int)Model.MatchPercentage;
+    var matchColor = matchScore >= 70 ? "#22c55e" : (matchScore >= 40 ? "#f59e0b" : "#ef4444");
+    var matchBarClass = matchScore >= 70 ? "score-high" : (matchScore >= 40 ? "score-medium" : "score-low");
 }
 
-<div class="page-card mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="section-title mb-0">Aday Profili</h2>
+    <a asp-action="OpportunityApplicants"
+       asp-route-opportunityId="@Model.OpportunityId"
+       class="btn btn-outline-secondary btn-icon-text">
+        <i class="mdi mdi-arrow-left"></i>Geri Dön
+    </a>
 </div>
 
 @if (Model.IsBlindApplication)
 {
     <div class="alert alert-warning app-alert">
-        Bu basvuru anonim olarak gonderildi. Kisisel bilgiler gizlenmistir.
+        <i class="mdi mdi-incognito me-2"></i>Bu başvuru anonim olarak gönderildi. Kişisel bilgiler gizlenmektedir.
     </div>
 }
 
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong>Genel Bilgiler</strong>
-    </div>
-    <div class="card-body">
-        @if (!Model.IsBlindApplication)
+<div class="row g-4">
 
-
-        {
-            <p><strong>Ad Soyad:</strong> @Model.FullName</p>
-            <p><strong>E-posta:</strong> @Model.Email</p>
-            <p><strong>Telefon:</strong> @Model.PhoneNumber</p>
-        }
-
-        <p><strong>Üniversite:</strong> @Model.University</p>
-        <p><strong>Fakülte:</strong> @Model.Faculty</p>
-        <p><strong>Bölüm:</strong> @Model.Major</p>
-        <p><strong>Sınıf:</strong> @Model.AcademicYear</p>
-        <p><strong>Eşleşme Oranı:</strong> @Model.MatchPercentage%</p>
-
-        @if (!string.IsNullOrWhiteSpace(Model.Bio))
-        {
-            <p><strong>Biyografi:</strong> @Model.Bio</p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
-        {
-            <p><strong>LinkedIn:</strong> <a href="@Model.LinkedInUrl" target="_blank">@Model.LinkedInUrl</a></p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
-        {
-            <p><strong>GitHub:</strong> <a href="@Model.GitHubUrl" target="_blank">@Model.GitHubUrl</a></p>
-        }
-
-        @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
-        {
-            <p><strong>Portfolyo:</strong> <a href="@Model.PortfolioUrl" target="_blank">@Model.PortfolioUrl</a></p>
-        }
-
-        <p>
-            <strong>CV:</strong>
-            <a href="@Model.CvFilePath" target="_blank" class="btn btn-sm btn-secondary ms-2">
-                CV Aç
-            </a>
-        </p>
-    </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong>Yetenekler</strong>
-    </div>
-    <div class="card-body">
-        @if (Model.Skills.Any())
-        {
-            <ul class="mb-0">
-                @foreach (var skill in Model.Skills)
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header"><i class="mdi mdi-account-circle-outline me-2"></i><strong>Genel Bilgiler</strong></div>
+            <div class="card-body">
+                @if (!Model.IsBlindApplication)
                 {
-                    <li>@skill</li>
+                    <p class="mb-2"><strong>Ad Soyad:</strong><br /><span class="text-muted">@Model.FullName</span></p>
+                    <p class="mb-2"><strong>E-posta:</strong><br /><span class="text-muted">@Model.Email</span></p>
+                    <p class="mb-2"><strong>Telefon:</strong><br /><span class="text-muted">@(Model.PhoneNumber ?? "-")</span></p>
+                    <hr style="border-color:#2f3138;" />
                 }
-            </ul>
-        }
-        else
-        {
-            <p class="mb-0">Yetenek eklenmemiş.</p>
-        }
-    </div>
-</div>
 
-<div class="card mb-4">
-    <div class="card-header bg-white">
-        <strong>Projeler</strong>
+                <p class="mb-2"><strong>Üniversite:</strong><br /><span class="text-muted">@Model.University</span></p>
+                <p class="mb-2"><strong>Fakülte:</strong><br /><span class="text-muted">@Model.Faculty</span></p>
+                <p class="mb-2"><strong>Bölüm:</strong><br /><span class="text-muted">@Model.Major</span></p>
+                <p class="mb-2"><strong>Sınıf:</strong><br /><span class="text-muted">@Model.AcademicYear. Sınıf</span></p>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Bio))
+                {
+                    <hr style="border-color:#2f3138;" />
+                    <p class="mb-0"><strong>Biyografi:</strong><br /><span class="text-muted">@Model.Bio</span></p>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><i class="mdi mdi-link-variant me-2"></i><strong>Bağlantılar</strong></div>
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(Model.LinkedInUrl))
+                {
+                    <p class="mb-2"><i class="mdi mdi-linkedin me-1" style="color:#0a66c2;"></i>
+                        <a href="@Model.LinkedInUrl" target="_blank" class="text-info">LinkedIn</a>
+                    </p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl))
+                {
+                    <p class="mb-2"><i class="mdi mdi-github me-1"></i>
+                        <a href="@Model.GitHubUrl" target="_blank" class="text-info">GitHub</a>
+                    </p>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                {
+                    <p class="mb-2"><i class="mdi mdi-earth me-1"></i>
+                        <a href="@Model.PortfolioUrl" target="_blank" class="text-info">Portfolyo</a>
+                    </p>
+                }
+                <p class="mb-0">
+                    <a href="@Model.CvFilePath" target="_blank" class="btn btn-sm btn-outline-light btn-icon-text w-100">
+                        <i class="mdi mdi-file-pdf"></i>CV Aç
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><i class="mdi mdi-star-outline me-2"></i><strong>Yetenekler</strong></div>
+            <div class="card-body">
+                @if (Model.Skills.Any())
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var skill in Model.Skills)
+                        {
+                            <span class="badge badge-soft-info">@skill</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="text-muted">Yetenek eklenmemiş.</span>
+                }
+            </div>
+        </div>
     </div>
-    <div class="card-body">
-        @if (Model.Projects.Any())
-        {
-            @foreach (var project in Model.Projects)
+
+    <div class="col-lg-8">
+        <div class="evaluation-card mb-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="evaluation-score-ring @matchBarClass" style="font-size:1.4rem;">
+                    @matchScore<span style="font-size:.7rem;">%</span>
+                </div>
+                <div>
+                    <h5 class="mb-1 text-white">CV - İlan Eşleşme Oranı</h5>
+                    <div class="d-flex align-items-center gap-2 mt-1" style="max-width:280px;">
+                        <div class="match-bar-wrap">
+                            <div class="match-bar-fill" style="width:@matchScore%; background:@matchColor;"></div>
+                        </div>
+                        <span class="text-muted" style="font-size:.8rem; white-space:nowrap;">@matchScore / 100</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.MatchSummary))
             {
-                <div class="border rounded p-3 mb-3">
-                    <h5>@project.Title</h5>
-                    <p>@project.Description</p>
-
-                    @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
-                    {
-                        <p>
-                            <strong>Depo:</strong>
-                            <a href="@project.RepositoryUrl" target="_blank">@project.RepositoryUrl</a>
-                        </p>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
-                    {
-                        <p>
-                            <strong>Demo:</strong>
-                            <a href="@project.DemoUrl" target="_blank">@project.DemoUrl</a>
-                        </p>
-                    }
-
-                    @if (project.ProjectEvaluation is not null)
-                    {
-                        <hr />
-                        <p><strong>Skor:</strong> @project.ProjectEvaluation.Score</p>
-                        <p><strong>Güçlü Yönler:</strong> @project.ProjectEvaluation.StrengthPoints</p>
-                        <p><strong>Zayıf Yönler:</strong> @project.ProjectEvaluation.WeaknessPoints</p>
-                        <p><strong>Geliştirme Önerileri:</strong> @project.ProjectEvaluation.ImprovementSuggestions</p>
-                    }
-                    else
-                    {
-                        <p class="text-muted mb-0">Bu proje henüz değerlendirilmemiş.</p>
-                    }
+                <div class="p-3 rounded" style="background:rgba(75,73,172,.1); border:1px solid rgba(75,73,172,.25);">
+                    <div class="evaluation-section-label" style="color:#a5b4fc;">
+                        <i class="mdi mdi-robot-outline me-1"></i>AI Eşleşme Analizi
+                    </div>
+                    <div class="evaluation-section-text">@Model.MatchSummary</div>
                 </div>
             }
-        }
-        else
-        {
-            <p class="mb-0">Proje bulunamadı.</p>
-        }
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><i class="mdi mdi-folder-multiple-outline me-2"></i><strong>Projeler</strong></div>
+            <div class="card-body">
+                @if (Model.Projects.Any())
+                {
+                    @foreach (var project in Model.Projects)
+                    {
+                        var pScore = project.ProjectEvaluation?.Score ?? 0;
+                        var pScoreClass = pScore >= 70 ? "score-high" : (pScore >= 40 ? "score-medium" : "score-low");
+
+                        <div class="border rounded p-3 mb-3" style="border-color:#2f3138 !important;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="mb-0">@project.Title</h5>
+                                @if (project.ProjectEvaluation is not null)
+                                {
+                                    <span class="evaluation-score-ring @pScoreClass" style="width:44px; height:44px; font-size:.9rem; flex-shrink:0;">@pScore</span>
+                                }
+                            </div>
+                            <p class="text-muted mb-2" style="font-size:.9rem;">@project.Description</p>
+
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))
+                                {
+                                    <a href="@project.RepositoryUrl" target="_blank" class="btn btn-sm btn-outline-secondary btn-icon-text">
+                                        <i class="mdi mdi-github"></i>Depo
+                                    </a>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(project.DemoUrl))
+                                {
+                                    <a href="@project.DemoUrl" target="_blank" class="btn btn-sm btn-outline-info btn-icon-text">
+                                        <i class="mdi mdi-play-circle-outline"></i>Demo
+                                    </a>
+                                }
+                            </div>
+
+                            @if (project.ProjectEvaluation is not null)
+                            {
+                                <div class="row g-2 mt-1">
+                                    <div class="col-md-4">
+                                        <div class="p-2 rounded" style="background:rgba(34,197,94,.07); border:1px solid rgba(34,197,94,.15); font-size:.82rem;">
+                                            <span style="color:#86efac; font-weight:600;">Güçlü Yönler</span><br />
+                                            <span class="text-muted">@project.ProjectEvaluation.StrengthPoints</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-2 rounded" style="background:rgba(239,68,68,.07); border:1px solid rgba(239,68,68,.15); font-size:.82rem;">
+                                            <span style="color:#fca5a5; font-weight:600;">Zayıf Yönler</span><br />
+                                            <span class="text-muted">@project.ProjectEvaluation.WeaknessPoints</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="p-2 rounded" style="background:rgba(245,158,11,.07); border:1px solid rgba(245,158,11,.15); font-size:.82rem;">
+                                            <span style="color:#fcd34d; font-weight:600;">Öneriler</span><br />
+                                            <span class="text-muted">@project.ProjectEvaluation.ImprovementSuggestions</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0" style="font-size:.82rem;"><i class="mdi mdi-information-outline me-1"></i>Bu proje henüz değerlendirilmemiş.</p>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="mb-0 text-muted">Proje bulunamadı.</p>
+                }
+            </div>
+        </div>
+
+        <a asp-controller="Messages"
+           asp-action="Conversation"
+           asp-route-applicationId="@Model.ApplicationId"
+           class="btn btn-primary btn-icon-text">
+            <i class="mdi mdi-message-text-outline"></i>Mesaj Gönder
+        </a>
     </div>
 </div>
-
-<a asp-controller="Messages"
-   asp-action="Conversation"
-   asp-route-applicationId="@Model.ApplicationId"
-   class="btn btn-primary">
-    Mesajlar
-</a>
-
-<a asp-action="OpportunityApplicants"
-   asp-route-opportunityId="@Model.OpportunityId"
-   class="btn btn-secondary">
-    Geri Dön
-</a>

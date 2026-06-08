@@ -2,44 +2,97 @@
 
 @{
     ViewData["Title"] = "Firsat Detaylari";
+    var typeLabel = Model.Type.ToString() switch
+    {
+        "Job" => ("İş İlanı", "badge-soft-success"),
+        "InternshipShort" => ("Kısa Staj", "badge-soft-info"),
+        "InternshipLong" => ("Uzun Staj", "badge-soft-warning"),
+        _ => (Model.Type.ToString(), "badge-soft-info")
+    };
+    var isExpired = Model.Deadline < DateTime.UtcNow;
 }
 
-<h2 class="section-title mb-4">Firsat Detaylari</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="section-title mb-0">Firsat Detaylari</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-icon-text">
+        <i class="mdi mdi-arrow-left"></i>Geri Dön
+    </a>
+</div>
 
 <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong><i class="mdi mdi-briefcase-outline me-2"></i>İlan Bilgileri</strong>
+        <span class="badge @typeLabel.Item2">@typeLabel.Item1</span>
+    </div>
     <div class="card-body">
-        <h3>@Model.Title</h3>
-        <p><strong>Aciklama:</strong> @Model.Description</p>
-        <p><strong>Tur:</strong> @Model.Type</p>
-        <p><strong>Gerekli Yetenekler:</strong> @Model.RequiredSkills</p>
-        <p><strong>Kosullar:</strong> @Model.Requirements</p>
-        <p><strong>Son Basvuru:</strong> @Model.Deadline.ToString("yyyy-MM-dd")</p>
+        <h3 class="mb-3">@Model.Title</h3>
+
+        <p><strong>Açıklama:</strong></p>
+        <p class="text-muted ms-2">@Model.Description</p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.RequiredSkills))
+        {
+            <p class="mt-3 mb-1"><strong><i class="mdi mdi-star-outline me-1"></i>Gerekli Yetenekler:</strong></p>
+            <div class="d-flex flex-wrap gap-2 ms-2 mb-3">
+                @foreach (var skill in Model.RequiredSkills.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <span class="badge badge-soft-info">@skill.Trim()</span>
+                }
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Requirements))
+        {
+            <p class="mb-1"><strong><i class="mdi mdi-clipboard-list-outline me-1"></i>Koşullar:</strong></p>
+            <p class="text-muted ms-2">@Model.Requirements</p>
+        }
+
+        <p class="mb-0">
+            <strong><i class="mdi mdi-calendar-clock me-1"></i>Son Başvuru:</strong>
+            <span class="@(isExpired ? "text-danger" : "text-muted") ms-1">
+                @Model.Deadline.ToString("dd MMMM yyyy")
+                @if (isExpired) { <span class="badge badge-soft-danger ms-1">Süresi Doldu</span> }
+            </span>
+        </p>
     </div>
 </div>
 
 @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Student"))
 {
-    <div class="card">
-        <div class="card-body">
-            <h4>Bu Firsata Basvur</h4>
-
-            <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data">
-                @Html.AntiForgeryToken()
-
-                <input type="hidden" name="OpportunityId" value="@Model.Id" />
-
-                <div class="mb-3">
-                    <label class="form-label">CV Yukle</label>
-                    <input type="file" name="cvFile" class="form-control" required />
-                </div>
-
-                <div class="form-check mb-3">
-                    <input type="checkbox" name="IsBlindApplication" value="true" class="form-check-input" id="blindMode" />
-                    <label class="form-check-label" for="blindMode">Gizli Basvuru Yap</label>
-                </div>
-
-                <button type="submit" class="btn btn-success">Basvuruyu Gonder</button>
-            </form>
+    if (isExpired)
+    {
+        <div class="alert alert-warning app-alert">
+            <i class="mdi mdi-alert-outline me-2"></i>Bu ilanın başvuru süresi dolmuştur.
         </div>
-    </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-header"><i class="mdi mdi-send-outline me-2"></i><strong>Bu Firsata Basvur</strong></div>
+            <div class="card-body">
+                <form asp-controller="Applications" asp-action="Apply" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="OpportunityId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="mdi mdi-file-account-outline me-1"></i>CV Yükle</label>
+                        <input type="file" name="cvFile" class="form-control" accept=".pdf,.txt" required />
+                        <div class="form-text">Desteklenen formatlar: PDF, TXT</div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input type="checkbox" name="IsBlindApplication" value="true" class="form-check-input" id="blindMode" />
+                        <label class="form-check-label" for="blindMode">
+                            <i class="mdi mdi-incognito me-1"></i>Gizli Başvuru Yap
+                        </label>
+                        <div class="form-text ms-4">Gizli başvuruda kişisel bilgileriniz şirket tarafından görülemez.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-icon-text">
+                        <i class="mdi mdi-send"></i>Başvuruyu Gönder
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
 }

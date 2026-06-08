@@ -46,6 +46,9 @@ namespace Graduation_Project.Migrations
                     b.Property<decimal>("MatchPercentage")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("MatchSummary")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("OpportunityId")
                         .HasColumnType("int");
 

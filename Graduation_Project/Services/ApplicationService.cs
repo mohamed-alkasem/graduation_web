@@ -55,6 +55,7 @@ namespace Graduation_Project.Services
                 OpportunityId = dto.OpportunityId,
                 CvFilePath = cvFilePath,
                 MatchPercentage = matchResult.MatchPercentage,
+                MatchSummary = matchResult.Summary,
                 IsBlindApplication = dto.IsBlindApplication,
                 Status = ApplicationStatus.Pending
             };

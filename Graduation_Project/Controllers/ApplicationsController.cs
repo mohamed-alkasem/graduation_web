@@ -131,6 +131,7 @@ namespace Graduation_Project.Controllers
                 PortfolioUrl = student.PortfolioUrl,
 
                 MatchPercentage = application.MatchPercentage,
+                MatchSummary = application.MatchSummary,
                 CvFilePath = application.CvFilePath,
 
                 Skills = student.StudentSkills.Select(x => x.Skill.Name).ToList(),

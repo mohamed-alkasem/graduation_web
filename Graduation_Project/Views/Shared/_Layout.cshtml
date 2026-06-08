@@ -114,21 +114,29 @@
                                     <i class="mdi mdi-bell-outline fs-4"></i>
                                     @if (notificationCount > 0)
                                     {
-                                        <span class="count-symbol bg-danger position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1" style="font-size:10px;">
+                                        <span id="notificationBadge" class="count-symbol bg-danger position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1" style="font-size:10px;">
                                             @notificationCount
                                         </span>
+                                    }
+                                    else
+                                    {
+                                        <span id="notificationBadge" class="count-symbol bg-danger position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1 d-none" style="font-size:10px;">0</span>
                                     }
                                 </a>
                             </li>
 
                             <li class="nav-item me-3">
-                                <a class="nav-link position-relative" asp-controller="Notifications" asp-action="Index" title="Mesajlar">
+                                <a class="nav-link position-relative" asp-controller="Messages" asp-action="Index" title="Mesajlar">
                                     <i class="mdi mdi-message-text-outline fs-4"></i>
                                     @if (unreadMessageCount > 0)
                                     {
-                                        <span class="count-symbol bg-warning position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1 text-dark" style="font-size:10px;">
+                                        <span id="messageBadge" class="count-symbol bg-warning position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1 text-dark" style="font-size:10px;">
                                             @unreadMessageCount
                                         </span>
+                                    }
+                                    else
+                                    {
+                                        <span id="messageBadge" class="count-symbol bg-warning position-absolute top-0 start-100 translate-middle rounded-pill px-2 py-1 text-dark d-none" style="font-size:10px;">0</span>
                                     }
                                 </a>
                             </li>
@@ -209,12 +217,10 @@
 
             chatConnection.on("RefreshBadges", function () {
                 incrementBadge(messageBadge);
-                incrementBadge(notificationBadge);
             });
 
             chatConnection.on("ReceiveMessage", function (data) {
                 incrementBadge(messageBadge);
-                incrementBadge(notificationBadge);
 
                 if (window.Swal) {
                     Swal.fire({

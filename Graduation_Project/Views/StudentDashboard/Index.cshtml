@@ -5,36 +5,81 @@
 }
 
 <div class="page-card mb-4">
-    <h2 class="section-title">Ogrenci Paneli</h2>
-        <h4>@Model.FullName</h4>
-    <p class="mb-1"><strong>Universite:</strong> @Model.University</p>
-    <p class="mb-1"><strong>Bolum:</strong> @Model.Major</p>
+    <div class="d-flex align-items-center gap-3">
+        <div style="width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#4b49ac,#625df5); display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#fff; flex-shrink:0;">
+            <i class="mdi mdi-account"></i>
+        </div>
+        <div>
+            <h3 class="mb-0">@Model.FullName</h3>
+            <p class="mb-0 text-muted">@Model.University &nbsp;·&nbsp; @Model.Major</p>
+        </div>
+    </div>
 </div>
 
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h5>Projeler</h5>
-                <h3>@Model.ProjectsCount</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(75,73,172,.15); color:#7a78ff;">
+                <i class="mdi mdi-folder-multiple"></i>
+            </div>
+            <div class="stat-value">@Model.ProjectsCount</div>
+            <div class="stat-label">Proje</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(14,165,233,.15); color:#38bdf8;">
+                <i class="mdi mdi-briefcase-check"></i>
+            </div>
+            <div class="stat-value">@Model.ApplicationsCount</div>
+            <div class="stat-label">Basvuru</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(239,68,68,.15); color:#f87171;">
+                <i class="mdi mdi-bell-ring-outline"></i>
+            </div>
+            <div class="stat-value">@Model.NotificationsCount</div>
+            <div class="stat-label">Okunmamis Bildirim</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="mdi mdi-lightning-bolt me-2"></i><strong>Hızlı Erişim</strong></div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a asp-controller="StudentProjects" asp-action="Create" class="btn btn-outline-primary btn-icon-text">
+                    <i class="mdi mdi-plus-circle-outline"></i>Yeni Proje Ekle
+                </a>
+                <a asp-controller="Opportunities" asp-action="Index" class="btn btn-outline-info btn-icon-text">
+                    <i class="mdi mdi-briefcase-search-outline"></i>Firsatlara Goz At
+                </a>
+                <a asp-controller="StudentProfile" asp-action="Edit" class="btn btn-outline-light btn-icon-text">
+                    <i class="mdi mdi-account-edit-outline"></i>Profili Duzenle
+                </a>
+                <a asp-controller="Notifications" asp-action="Index" class="btn btn-outline-warning btn-icon-text">
+                    <i class="mdi mdi-bell-outline"></i>Bildirimleri Gor
+                </a>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4 mb-3">
-        <div class="card text-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="mdi mdi-information-outline me-2"></i><strong>Kariyer Koprusu Hakkinda</strong></div>
             <div class="card-body">
-                <h5>Basvurular</h5>
-                <h3>@Model.ApplicationsCount</h3>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <h5>Okunmamis Bildirimler</h5>
-                <h3>@Model.NotificationsCount</h3>
+                <p class="text-muted mb-2">Platformda projelerini ekle, yapay zeka değerlendirmesi al ve şirketlerin staj/iş ilanlarına başvur.</p>
+                <ul class="list-unstyled text-muted mb-0" style="font-size:.9rem;">
+                    <li class="mb-1"><i class="mdi mdi-check-circle text-success me-1"></i>AI destekli proje değerlendirmesi</li>
+                    <li class="mb-1"><i class="mdi mdi-check-circle text-success me-1"></i>CV - ilan eşleşme analizi</li>
+                    <li class="mb-1"><i class="mdi mdi-check-circle text-success me-1"></i>Anonim başvuru seçeneği</li>
+                    <li><i class="mdi mdi-check-circle text-success me-1"></i>Şirketlerle doğrudan mesajlaşma</li>
+                </ul>
             </div>
         </div>
     </div>
