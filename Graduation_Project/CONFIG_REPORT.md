@@ -14,9 +14,9 @@ Companion documents: `PAPER_AUDIT.md` (what the code did before this revision),
 | Parameter | Value | Set at | Bound by |
 |---|---|---|---|
 | Deployment name | `gpt-4o` | `appsettings.json:8` | `Options/AzureOpenAiOptions.cs:17` |
-| Model version | **Not pinned** — see note below | — | — |
+| Model version | Not pinned in code; **observed as `gpt-4o-2024-11-20`** on 2026-08-14 — see note below | observed at runtime | — |
 | Endpoint | `https://myopenaitest-isubu.openai.azure.com/` | `appsettings.json:6` | `Options/AzureOpenAiOptions.cs:12` |
-| Azure region | **Not recorded in code** — see note below | — | — |
+| Azure region | Not in configuration; **observed as `Sweden Central`** on 2026-08-14 — see note below | observed at runtime | — |
 | Temperature | `0.2` | `appsettings.json:9` | `Options/AzureOpenAiOptions.cs:20` |
 | Max output tokens | `800` | `appsettings.json:10` | `Options/AzureOpenAiOptions.cs:23` |
 | Retry limit | `2` (3 attempts total) | `appsettings.json:11` | `Options/AzureOpenAiOptions.cs:30` |
@@ -52,17 +52,24 @@ Companion documents: `PAPER_AUDIT.md` (what the code did before this revision),
 
   The API key is reported only as present/absent and is never echoed.
 
-### Two values the code genuinely does not contain
+### Two values the code does not contain, now observed at runtime
 
-**Model version is not pinned.** The configuration names the Azure *deployment*
-(`gpt-4o`), not a dated model snapshot such as `gpt-4o-2024-11-20`. Which underlying model
-version serves a request is decided by the deployment in the Azure portal and can change
-without any change to this repository. If the paper needs to state a model version, read it
-from the Azure portal at the time of the experiment and report it as a property of the
-deployment, not of the code.
+**Model version is not pinned in configuration.** The configuration names the Azure
+*deployment* (`gpt-4o`), not a dated model snapshot. Which underlying version serves a
+request is decided by the deployment in the Azure portal and can change without any change
+to this repository.
 
-**Azure region is not recorded anywhere in the code.** It is implied by the endpoint host
-name only. Read it from the Azure portal; do not infer it from this repository.
+It is no longer unknown, however. The live-verification run captured the model reported on
+every response: **`gpt-4o-2024-11-20`**, identical across all 60 attempts on 2026-08-14.
+
+**Azure region is not in configuration either**, and the endpoint host name does not encode
+it. The same run captured it from the `x-ms-region` response header:
+**`Sweden Central`**.
+
+Report both as *observed properties of the deployment on 2026-08-14*, not as pinned
+settings — a later run could legitimately observe different values. Capture is in
+`Services/AiEvaluationService.cs` (model at the response, region from the raw response
+header), surfaced through `IAiCallObserver`. See `LIVE_VERIFICATION.md` §1.
 
 ---
 
@@ -301,20 +308,42 @@ HTTP endpoints with throwaway accounts, which were deleted afterwards.
 - a failed evaluation stores **no** score row and marks the project `Failed`
 - an application whose match calculation fails is still saved, with all scores NULL
 
-**Not verified live, and why:** no successful Azure OpenAI call was made. The API key in
-the repository is dead (rotated), and the replacement was not available in this
-environment. Every live check above therefore exercised the *failure* path of the model
-integration. Specifically **not** confirmed against the real service:
+**Verified against the live Azure OpenAI service** on **2026-08-14**, once a working key
+became available. Full results in `LIVE_VERIFICATION.md`; raw per-run data in
+`live_checks/stability_runs.csv`. All four previously-open items are now closed:
 
-- that `gpt-4o` returns skill and domain tags in the requested schema at temperature 0.2
-  within 800 output tokens
-- that the schema-retry loop recovers from a real malformed response
-- end-to-end component values produced from real extracted tags
+| Previously not verified | Outcome |
+|---|---|
+| `gpt-4o` returns tags in the requested schema at temperature 0.2 within 800 output tokens | **Confirmed.** 50/50 calls conformed on the first attempt; no response was ever truncated (`FinishReason=Stop` on all 60 attempts) |
+| The schema-retry loop recovers from a real malformed response | **Confirmed.** Forced via a compile-time-gated corruption hook: attempt 1 rejected with a stated reason, attempt 2 succeeded, caller received `Success` |
+| End-to-end component values from real extracted tags | **Confirmed.** Technical 100 / quality 78 / domain 100 → 45 + 27.3 + 20 = **92.30**, all tags live |
+| `EvaluateProjectAsync` persists a score end-to-end | **Confirmed.** Real database, score 85 written with non-empty Turkish narrative fields |
 
-The arithmetic those values feed is covered by 56 unit tests
-(`Graduation_Project.Tests`), all passing, and the rendering was verified with values
-injected directly into the database. **Before the paper reports any figure produced by the
-live model, the pipeline should be re-run with a working key.**
+Measured in the same run: model version `gpt-4o-2024-11-20`, region Sweden Central,
+latency (evaluation) mean 9468 ms / max 27381 ms, latency (extraction) mean 1254 ms,
+tokens ~874 and ~583 total per call respectively.
+
+**What the live run then exposed**, none of which the unit tests could reach — see
+`LIVE_VERIFICATION.md` §4:
+
+1. **The project quality component barely discriminates.** Five substantially different
+   projects across five domains all scored 92; 24 of 25 repeated calls returned exactly 92.
+   A supplementary probe showed the score does respond to description *depth*
+   (92 detailed / 75 thin / 45 near-empty) but behaves as a coarse classifier over how much
+   the student wrote, not a 0–100 measure of the work. It holds 35 % of the weight while
+   contributing a near-constant offset.
+2. **The 30-second timeout is nearly binding at the tail** — one call took 27.4 s.
+3. **The 800-token cap has a similar tail** — one completion reached 751.
+4. **Tag instability is lexical rather than semantic**, but string-compare matching means a
+   rephrased tag can still flip a required skill between matched and missing.
+
+**Still unverified** after this run: truncation behaviour, real timeout/429 handling,
+scoring of genuinely weak (as opposed to briefly described) work, concurrency, and any
+ground-truth evaluation of matching quality. Sample size was five projects × five
+repetitions — enough for the coarse findings above, not for a distributional claim.
+`LIVE_VERIFICATION.md` §5 lists these in full.
+
+The arithmetic remains covered by the 56 unit tests in `Graduation_Project.Tests`.
 
 ---
 
@@ -353,13 +382,31 @@ corresponding claims in the manuscript.
 8. **Anonymous Mode is name-blinding, not unlinkability.** University, faculty, major and
    academic year remain visible during the blind stage (§6).
 
-9. **The model version and Azure region are not pinned in code** (§1). Report them from
-   the Azure portal, as properties of the deployment.
+9. **The model version and Azure region are still not pinned in code**, though they are no
+   longer unknown (§1). They were *observed* on 2026-08-14 as `gpt-4o-2024-11-20` and
+   Sweden Central. Report them as observed properties of the deployment on that date, with
+   the date attached — not as configured settings, and not as guaranteed for a later run.
 
-10. **No live model results have been produced since the revision** (§8). Any accuracy,
-    latency or agreement figure in the paper predates these changes and was produced by
-    the removed method, in which the model returned the percentage directly. Such figures
-    do not describe the current system and must be regenerated.
+10. **Live model results now exist, but only for the current code, and only at small
+    scale** (§8, `LIVE_VERIFICATION.md`). Latency, token usage, model version, region and
+    output stability were measured on 2026-08-14 over five fixture projects and 173 model
+    calls; those figures may be reported, with their conditions stated (residential
+    connection, sequential calls, n=5 projects × 5 repetitions).
+
+    Any *earlier* accuracy or agreement figure in the paper still predates this work and
+    was produced by the removed method in which the model returned the percentage
+    directly. Those do not describe the current system and must not be reused.
+
+    Note also what the new measurements do **not** license: they describe reproducibility,
+    not correctness. Nothing here shows the score ranks candidates well.
+
+10a. **Do not claim that project quality meaningfully differentiates candidates.** The live
+     run found 24 of 25 repeated evaluations returned an identical 92, and all five
+     projects — across five distinct domains — scored the same. The component responds to
+     how much the student wrote rather than to the quality of the work, and it is gameable
+     by writing more. It carries 35 % of the weight while contributing a near-constant
+     offset, so the score's actual discriminating power comes from technical skill fit and
+     domain relevance. See `LIVE_VERIFICATION.md` §3.4 and §4.1.
 
 11. **There is no evaluation of matching quality.** No ground-truth dataset, no baseline,
     no inter-rater agreement, no ablation over the weights. The 0.45 / 0.35 / 0.20 split
