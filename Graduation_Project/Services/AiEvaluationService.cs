@@ -1,4 +1,4 @@
-﻿using System.ClientModel.Primitives;
+using System.ClientModel.Primitives;
 using System.Text.Json;
 using Azure;
 using Azure.AI.OpenAI;
@@ -16,6 +16,11 @@ namespace Graduation_Project.Services
         private readonly AzureOpenAiOptions _options;
         private readonly ChatClient _chatClient;
         private readonly ILogger<AiEvaluationService> _logger;
+
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
 
         public AiEvaluationService(
             IOptions<AzureOpenAiOptions> options,
@@ -61,20 +66,23 @@ namespace Graduation_Project.Services
             ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
         };
 
-        public async Task<ProjectEvaluationResultDto> EvaluateProjectAsync(string projectTitle, string projectDescription)
-        {
-            _logger.LogWarning("AI EvaluateProjectAsync started for Turkish response");
+        // ---------------------------------------------------------------------
+        // Project evaluation
+        // ---------------------------------------------------------------------
 
-            try
-            {
-                var systemPrompt = """
+        public async Task<ProjectEvaluationResultDto> EvaluateProjectAsync(
+            string projectTitle,
+            string projectDescription)
+        {
+            const string systemPrompt = """
                 You are an expert software project evaluator.
-                
+
                 CRITICAL INSTRUCTIONS:
                 1. Return ONLY raw valid JSON.
                 2. Do not wrap the JSON in markdown or use ```json.
                 3. ALL text values (strengthPoints, weaknessPoints, improvementSuggestions) MUST be in TURKISH language (Türkçe).
                 4. Keep the JSON keys in English as specified below.
+                5. "score" MUST be a number between 0 and 100.
 
                 Format:
                 {
@@ -85,7 +93,7 @@ namespace Graduation_Project.Services
                 }
                 """;
 
-                var userPrompt = $"""
+            var userPrompt = $"""
                 Project Title:
                 {projectTitle}
 
@@ -93,63 +101,73 @@ namespace Graduation_Project.Services
                 {projectDescription}
                 """;
 
-                var response = await _chatClient.CompleteChatAsync(
-                    new ChatMessage[]
-                    {
-                        new SystemChatMessage(systemPrompt),
-                        new UserChatMessage(userPrompt)
-                    },
-                    BuildChatOptions());
+            var outcome = await CallModelAsync<ProjectEvaluationJson>(
+                systemPrompt,
+                userPrompt,
+                ValidateProjectEvaluation,
+                nameof(EvaluateProjectAsync));
 
-                var raw = string.Concat(
-                    response.Value.Content
-                        .Where(x => !string.IsNullOrWhiteSpace(x.Text))
-                        .Select(x => x.Text));
-
-                var cleanedJson = CleanJson(raw);
-
-                var json = JsonSerializer.Deserialize<ProjectEvaluationJson>(
-                    cleanedJson,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
-
-                return new ProjectEvaluationResultDto
-                {
-                    Score = NormalizeScore(json?.Score ?? 0),
-                    StrengthPoints = json?.StrengthPoints ?? string.Empty,
-                    WeaknessPoints = json?.WeaknessPoints ?? string.Empty,
-                    ImprovementSuggestions = json?.ImprovementSuggestions ?? string.Empty,
-                    RawResponse = raw
-                };
-            }
-            catch (Exception ex)
+            if (!outcome.IsSuccess)
             {
-                _logger.LogError(ex, "AI evaluation failed");
-
                 return new ProjectEvaluationResultDto
                 {
+                    Status = outcome.Status,
+                    FailureReason = outcome.FailureReason,
                     Score = 0,
-                    StrengthPoints = "Değerlendirme başarısız",
-                    WeaknessPoints = ex.Message,
-                    ImprovementSuggestions = "Lütfen Azure OpenAI yapılandırmasını kontrol edin.",
-                    RawResponse = ex.ToString()
+                    StrengthPoints = string.Empty,
+                    WeaknessPoints = string.Empty,
+                    ImprovementSuggestions = string.Empty,
+                    RawResponse = outcome.RawResponse
                 };
             }
+
+            var json = outcome.Value!;
+
+            return new ProjectEvaluationResultDto
+            {
+                Status = AiEvaluationStatus.Success,
+                Score = NormalizeScore(json.Score),
+                StrengthPoints = json.StrengthPoints ?? string.Empty,
+                WeaknessPoints = json.WeaknessPoints ?? string.Empty,
+                ImprovementSuggestions = json.ImprovementSuggestions ?? string.Empty,
+                RawResponse = outcome.RawResponse
+            };
         }
 
-        public async Task<CvMatchResultDto> MatchCvToOpportunityAsync(string cvText, string opportunityDescription, string requiredSkills)
+        private static string? ValidateProjectEvaluation(ProjectEvaluationJson json)
         {
-            try
-            {
-                var systemPrompt = """
+            if (json.Score is < 0 or > 100)
+                return $"'score' out of range: {json.Score}";
+
+            if (string.IsNullOrWhiteSpace(json.StrengthPoints))
+                return "required field 'strengthPoints' is missing or empty";
+
+            if (string.IsNullOrWhiteSpace(json.WeaknessPoints))
+                return "required field 'weaknessPoints' is missing or empty";
+
+            if (string.IsNullOrWhiteSpace(json.ImprovementSuggestions))
+                return "required field 'improvementSuggestions' is missing or empty";
+
+            return null;
+        }
+
+        // ---------------------------------------------------------------------
+        // CV / opportunity match
+        // ---------------------------------------------------------------------
+
+        public async Task<CvMatchResultDto> MatchCvToOpportunityAsync(
+            string cvText,
+            string opportunityDescription,
+            string requiredSkills)
+        {
+            const string systemPrompt = """
                 You are an expert recruitment assistant.
 
                 CRITICAL INSTRUCTIONS:
                 1. Return ONLY raw valid JSON.
                 2. Do not wrap the JSON in markdown.
                 3. The "summary" field MUST be written in TURKISH language (Türkçe).
+                4. "matchPercentage" MUST be a number between 0 and 100.
 
                 Format:
                 {
@@ -158,7 +176,7 @@ namespace Graduation_Project.Services
                 }
                 """;
 
-                var userPrompt = $"""
+            var userPrompt = $"""
                 CV Text:
                 {cvText}
 
@@ -169,45 +187,188 @@ namespace Graduation_Project.Services
                 {requiredSkills}
                 """;
 
-                var response = await _chatClient.CompleteChatAsync(
-                    new ChatMessage[]
-                    {
-                        new SystemChatMessage(systemPrompt),
-                        new UserChatMessage(userPrompt)
-                    },
-                    BuildChatOptions());
+            var outcome = await CallModelAsync<CvMatchJson>(
+                systemPrompt,
+                userPrompt,
+                ValidateCvMatch,
+                nameof(MatchCvToOpportunityAsync));
 
-                var raw = string.Concat(
-                    response.Value.Content
-                        .Where(c => !string.IsNullOrWhiteSpace(c.Text))
-                        .Select(c => c.Text));
-
-                var cleanedJson = CleanJson(raw);
-
-                var json = JsonSerializer.Deserialize<CvMatchJson>(
-                    cleanedJson,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
-
+            if (!outcome.IsSuccess)
+            {
                 return new CvMatchResultDto
                 {
-                    MatchPercentage = NormalizeScore(json?.MatchPercentage ?? 0),
-                    Summary = json?.Summary ?? string.Empty,
+                    Status = outcome.Status,
+                    FailureReason = outcome.FailureReason,
+                    MatchPercentage = 0,
+                    Summary = string.Empty,
+                    RawResponse = outcome.RawResponse
+                };
+            }
+
+            var json = outcome.Value!;
+
+            return new CvMatchResultDto
+            {
+                Status = AiEvaluationStatus.Success,
+                MatchPercentage = NormalizeScore(json.MatchPercentage),
+                Summary = json.Summary ?? string.Empty,
+                RawResponse = outcome.RawResponse
+            };
+        }
+
+        private static string? ValidateCvMatch(CvMatchJson json)
+        {
+            if (json.MatchPercentage is < 0 or > 100)
+                return $"'matchPercentage' out of range: {json.MatchPercentage}";
+
+            if (string.IsNullOrWhiteSpace(json.Summary))
+                return "required field 'summary' is missing or empty";
+
+            return null;
+        }
+
+        // ---------------------------------------------------------------------
+        // Shared call / retry / validation machinery
+        // ---------------------------------------------------------------------
+
+        /// <summary>
+        /// Result of a model call after retries have been exhausted.
+        /// </summary>
+        private sealed class ModelOutcome<T>
+        {
+            public T? Value { get; init; }
+            public AiEvaluationStatus Status { get; init; }
+            public string? FailureReason { get; init; }
+            public string RawResponse { get; init; } = string.Empty;
+            public bool IsSuccess => Status == AiEvaluationStatus.Success;
+        }
+
+        /// <summary>
+        /// Calls the model and validates the parsed result, retrying up to
+        /// <see cref="AzureOpenAiOptions.MaxRetries"/> times when the response does not
+        /// parse as JSON, is missing a required field, or carries an out-of-range score.
+        ///
+        /// Transport failures are not retried here - the client's own RetryPolicy already
+        /// covers transient 429/5xx - so an exception is reported immediately as
+        /// ServiceError rather than being conflated with a schema problem.
+        /// </summary>
+        private async Task<ModelOutcome<T>> CallModelAsync<T>(
+            string systemPrompt,
+            string userPrompt,
+            Func<T, string?> validate,
+            string operationName)
+        {
+            var maxAttempts = Math.Max(1, _options.MaxRetries + 1);
+            var lastRaw = string.Empty;
+            var lastReason = "no attempt was made";
+
+            for (var attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                string raw;
+
+                try
+                {
+                    var response = await _chatClient.CompleteChatAsync(
+                        new ChatMessage[]
+                        {
+                            new SystemChatMessage(systemPrompt),
+                            new UserChatMessage(userPrompt)
+                        },
+                        BuildChatOptions());
+
+                    raw = string.Concat(
+                        response.Value.Content
+                            .Where(c => !string.IsNullOrWhiteSpace(c.Text))
+                            .Select(c => c.Text));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "{Operation}: model call failed on attempt {Attempt}/{MaxAttempts}. " +
+                        "Reporting ServiceError.",
+                        operationName, attempt, maxAttempts);
+
+                    return new ModelOutcome<T>
+                    {
+                        Status = AiEvaluationStatus.ServiceError,
+                        FailureReason = ex.Message,
+                        RawResponse = string.Empty
+                    };
+                }
+
+                lastRaw = raw;
+
+                // --- parse ---
+                T? parsed;
+                try
+                {
+                    parsed = JsonSerializer.Deserialize<T>(CleanJson(raw), JsonOptions);
+                }
+                catch (JsonException ex)
+                {
+                    lastReason = $"response did not parse as JSON: {ex.Message}";
+                    LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    continue;
+                }
+
+                if (parsed is null)
+                {
+                    lastReason = "response deserialised to null";
+                    LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    continue;
+                }
+
+                // --- validate ---
+                var validationError = validate(parsed);
+                if (validationError is not null)
+                {
+                    lastReason = validationError;
+                    LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    continue;
+                }
+
+                if (attempt > 1)
+                {
+                    _logger.LogInformation(
+                        "{Operation}: succeeded on attempt {Attempt}/{MaxAttempts}.",
+                        operationName, attempt, maxAttempts);
+                }
+
+                return new ModelOutcome<T>
+                {
+                    Value = parsed,
+                    Status = AiEvaluationStatus.Success,
                     RawResponse = raw
                 };
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error while matching CV to opportunity.");
 
-                return new CvMatchResultDto
-                {
-                    MatchPercentage = 0,
-                    Summary = $"Eşleştirme hatası: {ex.Message}",
-                    RawResponse = ex.ToString()
-                };
+            _logger.LogError(
+                "{Operation}: schema validation failed on all {MaxAttempts} attempts. " +
+                "Last reason: {Reason}. Reporting SchemaFailure - this is NOT a score of zero.",
+                operationName, maxAttempts, lastReason);
+
+            return new ModelOutcome<T>
+            {
+                Status = AiEvaluationStatus.SchemaFailure,
+                FailureReason = lastReason,
+                RawResponse = lastRaw
+            };
+        }
+
+        private void LogRetry(string operationName, int attempt, int maxAttempts, string reason)
+        {
+            if (attempt < maxAttempts)
+            {
+                _logger.LogWarning(
+                    "{Operation}: attempt {Attempt}/{MaxAttempts} rejected ({Reason}). Retrying.",
+                    operationName, attempt, maxAttempts, reason);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "{Operation}: attempt {Attempt}/{MaxAttempts} rejected ({Reason}). No retries left.",
+                    operationName, attempt, maxAttempts, reason);
             }
         }
 
@@ -218,7 +379,7 @@ namespace Graduation_Project.Services
 
             raw = raw.Trim();
 
-            // إزالة علامات Markdown إذا وجدت بالخطأ
+            // Strip markdown fences if the model emitted them despite instructions.
             if (raw.StartsWith("```json", StringComparison.OrdinalIgnoreCase))
                 raw = raw[7..].Trim();
 

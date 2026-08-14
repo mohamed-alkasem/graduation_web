@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Graduation_Project.DTOs.Project;
+using GraduationProject.DTOs.AI;
 using Graduation_Project.Services.Interfaces;
 using GraduationProject.DTOs.Project;
 using Microsoft.AspNetCore.Authorization;
@@ -68,8 +69,18 @@ namespace Graduation_Project.Controllers
 
             try
             {
-                await _projectService.EvaluateProjectAsync(projectId);
-                TempData["SuccessMessage"] = "Proje başarıyla eklendi ve değerlendirildi.";
+                var status = await _projectService.EvaluateProjectAsync(projectId);
+
+                if (status == AiEvaluationStatus.Success)
+                {
+                    TempData["SuccessMessage"] = "Proje başarıyla eklendi ve değerlendirildi.";
+                }
+                else
+                {
+                    TempData["WarningMessage"] =
+                        "Proje eklendi ancak otomatik değerlendirme tamamlanamadı. " +
+                        "Proje puanlanmamıştır; daha sonra tekrar deneyebilirsiniz.";
+                }
             }
             catch (Exception ex)
             {
@@ -188,8 +199,18 @@ namespace Graduation_Project.Controllers
 
             try
             {
-                await _projectService.EvaluateProjectAsync(id);
-                TempData["SuccessMessage"] = "Proje başarıyla değerlendirildi.";
+                var status = await _projectService.EvaluateProjectAsync(id);
+
+                if (status == AiEvaluationStatus.Success)
+                {
+                    TempData["SuccessMessage"] = "Proje başarıyla değerlendirildi.";
+                }
+                else
+                {
+                    TempData["WarningMessage"] =
+                        "Değerlendirme tamamlanamadı. Proje puanlanmamıştır; " +
+                        "bu sıfır puan anlamına gelmez.";
+                }
             }
             catch (Exception ex)
             {

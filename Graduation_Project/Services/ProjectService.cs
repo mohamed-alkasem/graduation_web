@@ -1,5 +1,6 @@
 ﻿using Graduation_Project.DTOs.Project;
 using Graduation_Project.Models;
+using GraduationProject.DTOs.AI;
 using GraduationProject.Repositories.Interfaces;
 using Graduation_Project.Services.Interfaces;
 using GraduationProject.DTOs.Project;
@@ -79,16 +80,27 @@ namespace Graduation_Project.Services
             await _projectRepository.SaveChangesAsync();
         }
 
-        public async Task EvaluateProjectAsync(int projectId)
+        public async Task<AiEvaluationStatus> EvaluateProjectAsync(int projectId)
         {
             var project = await _projectRepository.GetProjectWithEvaluationAsync(projectId);
-            if (project is null) return;
+            if (project is null) return AiEvaluationStatus.ServiceError;
 
             project.EvaluationStatus = ProjectEvaluationStatus.InProgress;
             _projectRepository.Update(project);
             await _projectRepository.SaveChangesAsync();
 
             var result = await _aiEvaluationService.EvaluateProjectAsync(project.Title, project.Description);
+
+            // A failed evaluation is not a score of zero. Mark the project Failed and leave
+            // any previous evaluation untouched rather than overwriting it with a placeholder.
+            if (!result.IsSuccess)
+            {
+                project.EvaluationStatus = ProjectEvaluationStatus.Failed;
+                project.UpdatedAt = DateTime.UtcNow;
+                _projectRepository.Update(project);
+                await _projectRepository.SaveChangesAsync();
+                return result.Status;
+            }
 
             if (project.ProjectEvaluation is null)
             {
@@ -121,6 +133,8 @@ namespace Graduation_Project.Services
             _projectRepository.Update(project);
 
             await _projectEvaluationRepository.SaveChangesAsync();
+
+            return AiEvaluationStatus.Success;
         }
     }
 }
