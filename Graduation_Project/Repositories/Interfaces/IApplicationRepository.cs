@@ -10,5 +10,12 @@ namespace GraduationProject.Repositories.Interfaces
         Task<IEnumerable<Application>> FilterApplicantsAsync(int opportunityId, ApplicantFilterDto filter);
         Task<Application?> GetByIdWithDetailsAsync(int applicationId);
         Task<Application?> GetLatestApplicationForCompanyAndStudentAsync(int studentId, string companyUserId);
+
+        /// <summary>
+        /// True when this company holds at least one application from this student that
+        /// is still anonymous. Used to keep the student-search screens from revealing an
+        /// identity the applicant has deliberately withheld.
+        /// </summary>
+        Task<bool> HasBlindStageApplicationAsync(int studentId, string companyUserId);
     }
 }

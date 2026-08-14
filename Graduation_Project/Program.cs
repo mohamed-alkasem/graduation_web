@@ -194,6 +194,24 @@ using (var scope = app.Services.CreateScope())
 app.MapHub<ChatHub>("/chatHub");
 
 app.UseHttpsRedirection();
+
+// Uploaded CVs must never be served as static files. A CV carries the candidate's
+// name, e-mail and phone in full, so a direct link would defeat Anonymous Mode
+// regardless of what the screening projection masks. Every CV fetch has to go
+// through ApplicationsController.DownloadCv, which checks participation and blind
+// stage. This guard runs before UseStaticFiles so the file handler never sees the
+// request.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/uploads/cvs", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    await next();
+});
+
 app.UseStaticFiles();
 
 app.UseRouting();

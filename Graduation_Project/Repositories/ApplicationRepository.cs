@@ -98,5 +98,15 @@ namespace Graduation_Project.Repositories
                 .OrderByDescending(a => a.CreatedAt)
                 .FirstOrDefaultAsync();
         }
+
+        public async Task<bool> HasBlindStageApplicationAsync(int studentId, string companyUserId)
+        {
+            return await _context.Applications
+                .AnyAsync(a =>
+                    a.StudentProfileId == studentId &&
+                    a.Opportunity.CompanyProfile.UserId == companyUserId &&
+                    a.IsBlindApplication &&
+                    !a.IsIdentityRevealed);
+        }
     }
 }

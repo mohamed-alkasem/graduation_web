@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Graduation_Project.DTOs.Api;
+using Graduation_Project.Services;
 using Graduation_Project.Services.Interfaces;
 using GraduationProject.DTOs.Application;
 using GraduationProject.Models;
@@ -65,21 +66,41 @@ namespace Graduation_Project.Controllers.Api
 
             var result = items.Select(a =>
             {
+                // Same projection as every other screening surface. This endpoint used
+                // to test IsBlindApplication alone, ignoring IsIdentityRevealed, so it
+                // disagreed with the profile endpoint about the same application; and it
+                // returned cvFilePath for blind applications, which defeated the feature.
+                var candidate = a.StudentProfile is null
+                    ? null
+                    : CandidateScreeningProjection.FromApplication(a, a.StudentProfile);
+
                 var topScore = a.StudentProfile?.Projects?
-                    .Where(p => p.ProjectEvaluation != null)
-                    .Select(p => p.ProjectEvaluation!.Score)
-                    .DefaultIfEmpty(0).Max();
+                    .Where(p => p.EvaluationStatus == ProjectEvaluationStatus.Evaluated
+                                && p.ProjectEvaluation != null)
+                    .Select(p => (decimal?)p.ProjectEvaluation!.Score)
+                    .DefaultIfEmpty(null)
+                    .Max();
 
                 return new
                 {
                     a.Id,
-                    studentName = a.IsBlindApplication ? "Anonim Aday" : a.StudentProfile?.User?.FullName,
+                    studentName = candidate?.DisplayName,
                     a.IsBlindApplication,
+                    isIdentityRevealed = a.IsIdentityRevealed,
+                    isIdentityHidden = candidate?.IsIdentityHidden ?? true,
                     status = a.Status.ToString(),
+                    isMatchEvaluated = a.IsMatchEvaluated,
+                    matchStatus = a.MatchStatus.ToString(),
                     matchPercentage = a.MatchPercentage,
+                    technicalSkillFitScore = a.TechnicalSkillFitScore,
+                    projectQualityScore = a.ProjectQualityScore,
+                    domainRelevanceScore = a.DomainRelevanceScore,
                     matchSummary = a.MatchSummary,
                     topProjectScore = topScore,
-                    cvFilePath = a.CvFilePath
+                    isCvAccessible = candidate?.IsCvAccessible ?? false,
+                    cvUrl = (candidate?.IsCvAccessible ?? false)
+                        ? Url.Action("DownloadCv", "Applications", new { applicationId = a.Id })
+                        : null
                 };
             });
 
@@ -94,45 +115,60 @@ namespace Graduation_Project.Controllers.Api
             var application = await _applicationService.GetByIdWithDetailsAsync(applicationId);
             if (application is null) return NotFound();
 
-            var hideIdentity = application.IsBlindApplication && !application.IsIdentityRevealed;
-            var student = application.StudentProfile;
+            var candidate = CandidateScreeningProjection.FromApplication(
+                application, application.StudentProfile);
 
             return Ok(ApiResponse<object>.Ok(new
             {
                 applicationId = application.Id,
                 opportunityId = application.OpportunityId,
-                isBlindApplication = application.IsBlindApplication,
-                isIdentityRevealed = application.IsIdentityRevealed,
-                matchPercentage = application.MatchPercentage,
-                matchSummary = application.MatchSummary,
-                cvFilePath = application.CvFilePath,
+                isBlindApplication = candidate.IsBlindApplication,
+                isIdentityRevealed = candidate.IsIdentityRevealed,
+                isIdentityHidden = candidate.IsIdentityHidden,
+
+                isMatchEvaluated = candidate.IsMatchEvaluated,
+                matchStatus = candidate.MatchStatus?.ToString(),
+                matchPercentage = candidate.MatchPercentage,
+                technicalSkillFitScore = candidate.TechnicalSkillFitScore,
+                projectQualityScore = candidate.ProjectQualityScore,
+                domainRelevanceScore = candidate.DomainRelevanceScore,
+                matchSummary = candidate.MatchSummary,
+
+                // The stored path is never exposed; the CV is fetched through an
+                // authorised action, and only when identity is not hidden.
+                isCvAccessible = candidate.IsCvAccessible,
+                cvUrl = candidate.IsCvAccessible
+                    ? Url.Action("DownloadCv", "Applications", new { applicationId = application.Id })
+                    : null,
+
                 student = new
                 {
-                    fullName = hideIdentity ? null : student.User?.FullName,
-                    email = hideIdentity ? null : student.User?.Email,
-                    phone = hideIdentity ? null : student.User?.PhoneNumber,
-                    university = student.University,
-                    faculty = student.Faculty,
-                    major = student.Major,
-                    academicYear = student.AcademicYear,
-                    bio = student.Bio,
-                    linkedInUrl = student.LinkedInUrl,
-                    gitHubUrl = student.GitHubUrl,
-                    portfolioUrl = student.PortfolioUrl,
-                    skills = student.StudentSkills?.Select(s => s.Skill.Name).ToList(),
-                    projects = student.Projects?.OrderByDescending(p => p.CreatedAt).Select(p => new
+                    displayName = candidate.DisplayName,
+                    fullName = candidate.FullName,
+                    email = candidate.Email,
+                    phone = candidate.PhoneNumber,
+                    university = candidate.University,
+                    faculty = candidate.Faculty,
+                    major = candidate.Major,
+                    academicYear = candidate.AcademicYear,
+                    bio = candidate.Bio,
+                    linkedInUrl = candidate.LinkedInUrl,
+                    gitHubUrl = candidate.GitHubUrl,
+                    portfolioUrl = candidate.PortfolioUrl,
+                    skills = candidate.Skills,
+                    projects = candidate.Projects.Select(p => new
                     {
                         p.Id,
                         p.Title,
                         p.Description,
-                        p.RepositoryUrl,
-                        p.DemoUrl,
-                        evaluation = p.ProjectEvaluation is null ? null : new
+                        repositoryUrl = p.RepositoryUrl,
+                        demoUrl = p.DemoUrl,
+                        evaluation = p.EvaluationScore is null ? null : new
                         {
-                            p.ProjectEvaluation.Score,
-                            p.ProjectEvaluation.StrengthPoints,
-                            p.ProjectEvaluation.WeaknessPoints,
-                            p.ProjectEvaluation.ImprovementSuggestions
+                            Score = p.EvaluationScore,
+                            p.StrengthPoints,
+                            p.WeaknessPoints,
+                            p.ImprovementSuggestions
                         }
                     }).ToList()
                 }

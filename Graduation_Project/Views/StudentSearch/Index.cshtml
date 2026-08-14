@@ -1,4 +1,4 @@
-@model IEnumerable<GraduationProject.Models.StudentProfile>
+@model IEnumerable<GraduationProject.DTOs.Screening.CandidateScreeningDto>
 
 @{
     ViewData["Title"] = "Öğrenci Arama";
@@ -108,26 +108,34 @@ else
         <tbody>
             @foreach (var student in Model)
             {
-                var topScore = student.Projects?
-                .Where(p => p.ProjectEvaluation != null)
-                .Select(p => p.ProjectEvaluation!.Score)
-                .DefaultIfEmpty(0)
-                .Max();
+                var evaluatedScores = student.Projects
+                    .Where(p => p.EvaluationScore.HasValue)
+                    .Select(p => p.EvaluationScore!.Value)
+                    .ToList();
 
                 <tr>
-                    <td>@student.User?.FullName</td>
+                    <td>
+                        @student.DisplayName
+                        @if (student.IsIdentityHidden)
+                        {
+                            <i class="mdi mdi-incognito ms-1 text-warning"
+                               title="Bu aday size anonim başvuru yaptı; kimlik bilgileri gizlidir."></i>
+                        }
+                    </td>
                     <td>@student.Major</td>
                     <td>@student.University</td>
-                    <td>@(student.Projects?.Count ?? 0)</td>
-                    <td><strong>@topScore</strong></td>
+                    <td>@student.Projects.Count</td>
                     <td>
-                        <a asp-action="Profile" asp-route-id="@student.Id" class="btn btn-sm btn-outline-info btn-icon-text">
+                        <strong>@(evaluatedScores.Count > 0 ? evaluatedScores.Max().ToString("0.#") : "-")</strong>
+                    </td>
+                    <td>
+                        <a asp-action="Profile" asp-route-id="@student.StudentProfileId" class="btn btn-sm btn-outline-info btn-icon-text">
                             <i class="mdi mdi-account"></i>Profili Gor
                         </a>
 
                         <form asp-action="SendNotification" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="studentId" value="@student.Id" />
+                            <input type="hidden" name="studentId" value="@student.StudentProfileId" />
                             <button type="submit" class="btn btn-sm btn-outline-warning btn-icon-text">
                                 <i class="mdi mdi-bell-ring"></i>Bildirim Gonder
                             </button>

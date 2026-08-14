@@ -1,5 +1,7 @@
 ﻿using Graduation_Project.DTOs.Student;
 using Graduation_Project.Repositories.Interfaces;
+using Graduation_Project.Services;
+using GraduationProject.DTOs.Screening;
 using Graduation_Project.Services.Interfaces;
 using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -72,7 +74,24 @@ public class StudentSearchController : Controller
                     p.ProjectEvaluation != null &&
                     p.ProjectEvaluation.Score >= filter.MinScore.Value));
 
-        var result = await query.ToListAsync();
+        var students = await query.ToListAsync();
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // This screen previously applied no masking at all: a company holding an
+        // anonymous application could find that candidate by university, skill or
+        // project title and read the unmasked profile. Every row now goes through the
+        // same projection as the applicant screens.
+        var result = new List<CandidateScreeningDto>(students.Count);
+
+        foreach (var student in students)
+        {
+            var hide = !string.IsNullOrWhiteSpace(currentUserId)
+                && await _applicationService.HasBlindStageApplicationAsync(student.Id, currentUserId);
+
+            result.Add(CandidateScreeningProjection.FromProfile(student, hide));
+        }
+
         return View(result);
     }
 
@@ -83,15 +102,19 @@ public class StudentSearchController : Controller
 
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         int? conversationApplicationId = null;
+        var hideIdentity = false;
 
         if (!string.IsNullOrWhiteSpace(currentUserId))
         {
             conversationApplicationId = await _applicationService
                 .GetConversationApplicationIdAsync(id, currentUserId);
+
+            hideIdentity = await _applicationService
+                .HasBlindStageApplicationAsync(id, currentUserId);
         }
 
         ViewBag.ConversationApplicationId = conversationApplicationId;
-        return View(student);
+        return View(CandidateScreeningProjection.FromProfile(student, hideIdentity));
     }
 
     [HttpPost]

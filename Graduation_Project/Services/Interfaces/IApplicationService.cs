@@ -20,5 +20,12 @@ namespace Graduation_Project.Services.Interfaces
         Task<Application?> GetByIdWithDetailsAsync(int applicationId);
         Task<int?> GetConversationApplicationIdAsync(int studentId, string companyUserId);
         Task RevealIdentityAsync(int applicationId, string studentUserId);
+
+        /// <summary>
+        /// True when this company holds a still-anonymous application from this student.
+        /// Screening surfaces outside the application context use this to decide whether
+        /// to mask.
+        /// </summary>
+        Task<bool> HasBlindStageApplicationAsync(int studentId, string companyUserId);
     }
 }

@@ -1,4 +1,4 @@
-@model GraduationProject.Models.StudentProfile
+@model GraduationProject.DTOs.Screening.CandidateScreeningDto
 
 @{
     ViewData["Title"] = "Öğrenci Profili";
@@ -45,22 +45,34 @@
             <div class="card-body">
                 <div class="text-center mb-4">
                     <div class="profile-avatar mx-auto mb-3">
-                        <span>@(string.IsNullOrWhiteSpace(Model.User?.FullName) ? "O" : Model.User.FullName.Substring(0, 1).ToUpper())</span>
+                        <span>@(string.IsNullOrWhiteSpace(Model.DisplayName) ? "O" : Model.DisplayName.Substring(0, 1).ToUpper())</span>
                     </div>
-                    <h3 class="mb-1 text-white">@Model.User?.FullName</h3>
+                    <h3 class="mb-1 text-white">@Model.DisplayName</h3>
                     <div class="text-muted">@Model.Major</div>
                 </div>
 
-                <div class="profile-info-list">
-                    <div class="profile-info-item">
-                        <span class="label">E-posta</span>
-                        <span class="value">@Model.User?.Email</span>
+                @if (Model.IsIdentityHidden)
+                {
+                    <div class="alert alert-warning app-alert py-2 mb-3" style="font-size:.82rem;">
+                        <i class="mdi mdi-incognito me-1"></i>
+                        Bu aday size anonim başvuru yaptı. Kimlik bilgileri, bağlantıları ve
+                        CV'si, aday kimliğini açana kadar gizlenmektedir.
                     </div>
+                }
 
-                    <div class="profile-info-item">
-                        <span class="label">Telefon</span>
-                        <span class="value">@Model.User?.PhoneNumber</span>
-                    </div>
+                <div class="profile-info-list">
+                    @if (!Model.IsIdentityHidden)
+                    {
+                        <div class="profile-info-item">
+                            <span class="label">E-posta</span>
+                            <span class="value">@Model.Email</span>
+                        </div>
+
+                        <div class="profile-info-item">
+                            <span class="label">Telefon</span>
+                            <span class="value">@Model.PhoneNumber</span>
+                        </div>
+                    }
 
                     <div class="profile-info-item">
                         <span class="label">Üniversite</span>
@@ -137,12 +149,12 @@
                 <h4 class="card-title mb-0">Yetenekler</h4>
             </div>
             <div class="card-body">
-                @if (Model.StudentSkills != null && Model.StudentSkills.Any())
+                @if (Model.Skills.Any())
                 {
                     <div class="d-flex flex-wrap gap-2">
-                        @foreach (var skill in Model.StudentSkills)
+                        @foreach (var skill in Model.Skills)
                         {
-                            <span class="badge badge-soft-info px-3 py-2">@skill.Skill.Name</span>
+                            <span class="badge badge-soft-info px-3 py-2">@skill</span>
                         }
                     </div>
                 }
@@ -157,13 +169,13 @@
             <div class="card-header border-0 pb-0">
                 <div class="d-flex justify-content-between align-items-center">
                     <h4 class="card-title mb-0">Projeler</h4>
-                    <span class="badge badge-outline-light">@(Model.Projects?.Count ?? 0) Proje</span>
+                    <span class="badge badge-outline-light">@Model.Projects.Count Proje</span>
                 </div>
             </div>
             <div class="card-body">
-                @if (Model.Projects != null && Model.Projects.Any())
+                @if (Model.Projects.Any())
                 {
-                    @foreach (var project in Model.Projects.OrderByDescending(x => x.CreatedAt))
+                    @foreach (var project in Model.Projects)
                     {
                         <div class="project-card mb-4">
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-2 mb-3">
@@ -172,10 +184,10 @@
                                     <div class="small text-muted">Oluşturulma: @project.CreatedAt.ToString("yyyy-MM-dd")</div>
                                 </div>
 
-                                @if (project.ProjectEvaluation != null)
+                                @if (project.EvaluationScore != null)
                                 {
                                     <span class="badge badge-soft-success project-score-badge">
-                                        Skor: @project.ProjectEvaluation.Score
+                                        Skor: @project.EvaluationScore
                                     </span>
                                 }
                                 else
@@ -210,23 +222,23 @@
                                 </div>
                             }
 
-                            @if (project.ProjectEvaluation != null)
+                            @if (project.EvaluationScore != null)
                             {
                                 <div class="evaluation-box">
                                     <div class="row">
                                         <div class="col-md-4 mb-3 mb-md-0">
                                             <h6 class="evaluation-title text-success">Güçlü Yönler</h6>
-                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.StrengthPoints</p>
+                                            <p class="evaluation-text mb-0">@project.StrengthPoints</p>
                                         </div>
 
                                         <div class="col-md-4 mb-3 mb-md-0">
                                             <h6 class="evaluation-title text-warning">Zayıf Yönler</h6>
-                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.WeaknessPoints</p>
+                                            <p class="evaluation-text mb-0">@project.WeaknessPoints</p>
                                         </div>
 
                                         <div class="col-md-4">
                                             <h6 class="evaluation-title text-info">Geliştirme Önerileri</h6>
-                                            <p class="evaluation-text mb-0">@project.ProjectEvaluation.ImprovementSuggestions</p>
+                                            <p class="evaluation-text mb-0">@project.ImprovementSuggestions</p>
                                         </div>
                                     </div>
                                 </div>

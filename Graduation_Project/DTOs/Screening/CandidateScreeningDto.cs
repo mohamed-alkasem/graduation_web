@@ -1,0 +1,93 @@
+using GraduationProject.DTOs.AI;
+
+namespace GraduationProject.DTOs.Screening
+{
+    /// <summary>
+    /// A project as shown on a screening surface. Repository and demo links are
+    /// identity-bearing (a GitHub URL names its owner) and are therefore null while
+    /// the application is in the blind stage.
+    /// </summary>
+    public sealed class ScreeningProjectDto
+    {
+        public int Id { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
+        public string? RepositoryUrl { get; init; }
+        public string? DemoUrl { get; init; }
+
+        public decimal? EvaluationScore { get; init; }
+        public string? StrengthPoints { get; init; }
+        public string? WeaknessPoints { get; init; }
+        public string? ImprovementSuggestions { get; init; }
+
+        public DateTime CreatedAt { get; init; }
+    }
+
+    /// <summary>
+    /// The single shape in which candidate data is exposed to a company for screening.
+    ///
+    /// Instances can only be produced by
+    /// <see cref="Graduation_Project.Services.CandidateScreeningProjection"/>, which
+    /// always applies the masking rule. There is no public constructor and every
+    /// property is init-only, so a controller cannot assemble an unmasked instance —
+    /// forgetting to mask is not an available mistake.
+    ///
+    /// Masked while the application is in the blind stage: full name, e-mail, phone,
+    /// LinkedIn / GitHub / portfolio URLs, per-project repository and demo URLs, and
+    /// the CV file. Free-text fields (bio, project descriptions) are additionally
+    /// scrubbed of contact details and links, which routinely carry identity.
+    /// </summary>
+    public sealed class CandidateScreeningDto
+    {
+        internal CandidateScreeningDto() { }
+
+        public int StudentProfileId { get; init; }
+
+        /// <summary>True when identity is currently withheld from the viewer.</summary>
+        public bool IsIdentityHidden { get; init; }
+
+        public bool IsBlindApplication { get; init; }
+        public bool IsIdentityRevealed { get; init; }
+
+        /// <summary>Name to display: the real name, or "Anonim Aday" while hidden.</summary>
+        public string DisplayName { get; init; } = string.Empty;
+
+        // --- identity: null whenever IsIdentityHidden is true ---
+        public string? FullName { get; init; }
+        public string? Email { get; init; }
+        public string? PhoneNumber { get; init; }
+        public string? LinkedInUrl { get; init; }
+        public string? GitHubUrl { get; init; }
+        public string? PortfolioUrl { get; init; }
+
+        // --- academic / screening data, not masked ---
+        public string University { get; init; } = string.Empty;
+        public string Faculty { get; init; } = string.Empty;
+        public string Major { get; init; } = string.Empty;
+        public int AcademicYear { get; init; }
+        public string? Bio { get; init; }
+
+        public IReadOnlyList<string> Skills { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<ScreeningProjectDto> Projects { get; init; } = Array.Empty<ScreeningProjectDto>();
+
+        // --- CV: never exposed while identity is hidden ---
+        /// <summary>
+        /// True only when the viewer may fetch the CV. The path itself is deliberately
+        /// not exposed; the CV is served by an authorised action, never as a static file.
+        /// </summary>
+        public bool IsCvAccessible { get; init; }
+
+        // --- match score ---
+        public int? ApplicationId { get; init; }
+        public decimal? MatchPercentage { get; init; }
+        public decimal? TechnicalSkillFitScore { get; init; }
+        public decimal? ProjectQualityScore { get; init; }
+        public decimal? DomainRelevanceScore { get; init; }
+        public AiEvaluationStatus? MatchStatus { get; init; }
+        public string? MatchSummary { get; init; }
+
+        public bool IsMatchEvaluated =>
+            MatchStatus == AiEvaluationStatus.Success && MatchPercentage.HasValue;
+    }
+}

@@ -168,6 +168,14 @@ public async Task<int?> GetConversationApplicationIdAsync(int studentId, string 
 }
 
 
+public async Task<bool> HasBlindStageApplicationAsync(int studentId, string companyUserId)
+{
+    if (string.IsNullOrWhiteSpace(companyUserId))
+        return false;
+
+    return await _applicationRepository.HasBlindStageApplicationAsync(studentId, companyUserId);
+}
+
 public async Task RevealIdentityAsync(int applicationId, string studentUserId)
 {
     var application = await _applicationRepository.GetByIdWithDetailsAsync(applicationId);

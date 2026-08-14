@@ -29,6 +29,29 @@ namespace Graduation_Project.Services
             return $"/uploads/{folderName}/{fileName}";
         }
 
+        /// <summary>
+        /// Opens a stored file for reading, or returns null if it does not exist.
+        /// The path is resolved and verified to stay inside the web root so a stored
+        /// value containing traversal segments cannot reach other parts of the disk.
+        /// </summary>
+        public Stream? OpenReadIfExists(string relativePath)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return null;
+
+            var cleanedPath = relativePath.TrimStart('/', '\\').Replace('/', Path.DirectorySeparatorChar);
+            var webRoot = Path.GetFullPath(_environment.WebRootPath);
+            var fullPath = Path.GetFullPath(Path.Combine(webRoot, cleanedPath));
+
+            if (!fullPath.StartsWith(webRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            if (!File.Exists(fullPath))
+                return null;
+
+            return new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        }
+
         public void DeleteFile(string relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath))

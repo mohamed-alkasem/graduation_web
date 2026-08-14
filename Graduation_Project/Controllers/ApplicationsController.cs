@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Graduation_Project.DTOs.Company;
+using Graduation_Project.Services;
 using Graduation_Project.Services.Interfaces;
 using GraduationProject.DTOs.Application;
 using GraduationProject.DTOs.Application;
@@ -109,47 +110,66 @@ namespace Graduation_Project.Controllers
             var student = await _studentService.GetFullStudentProfileByIdAsync(application.StudentProfileId);
             if (student is null)
                 return NotFound();
-            var hideIdentity = application.IsBlindApplication && !application.IsIdentityRevealed;
 
+            // Masking is applied by the projection, not here. There is no code path in
+            // this action that could return an unmasked field.
             var vm = new ApplicantProfileViewModel
             {
-                ApplicationId = application.Id,
+                Candidate = CandidateScreeningProjection.FromApplication(application, student),
                 OpportunityId = application.OpportunityId,
-                IsBlindApplication = application.IsBlindApplication,
-
-
-                FullName = hideIdentity ? null : student.User?.FullName,
-                Email = hideIdentity ? null : student.User?.Email,
-                PhoneNumber = hideIdentity ? null : student.User?.PhoneNumber,
-
-                University = student.University,
-                Faculty = student.Faculty,
-                Major = student.Major,
-                AcademicYear = student.AcademicYear,
-
-                Bio = student.Bio,
-                LinkedInUrl = student.LinkedInUrl,
-                GitHubUrl = student.GitHubUrl,
-                PortfolioUrl = student.PortfolioUrl,
-
-                MatchPercentage = application.MatchPercentage,
-                TechnicalSkillFitScore = application.TechnicalSkillFitScore,
-                ProjectQualityScore = application.ProjectQualityScore,
-                DomainRelevanceScore = application.DomainRelevanceScore,
                 TechnicalSkillFitWeight = (decimal)_matchWeights.TechnicalSkillFit,
                 ProjectQualityWeight = (decimal)_matchWeights.ProjectQuality,
-                DomainRelevanceWeight = (decimal)_matchWeights.DomainRelevance,
-                IsMatchEvaluated = application.IsMatchEvaluated,
-                MatchSummary = application.MatchSummary,
-                CvFilePath = application.CvFilePath,
-
-                Skills = student.StudentSkills.Select(x => x.Skill.Name).ToList(),
-                Projects = student.Projects
-                    .OrderByDescending(p => p.CreatedAt)
-                    .ToList()
+                DomainRelevanceWeight = (decimal)_matchWeights.DomainRelevance
             };
 
             return View(vm);
+        }
+
+        /// <summary>
+        /// Serves an application's CV.
+        ///
+        /// CVs are no longer reachable as static files (see the /uploads/cvs guard in
+        /// Program.cs). Every fetch comes through here, where three things are checked:
+        /// the caller participates in this application, the application is not in the
+        /// blind stage, and the file exists. Previously the company was handed the CV
+        /// path for blind applications and could simply open the PDF, which contains
+        /// the candidate's name in full and defeated Anonymous Mode entirely.
+        /// </summary>
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> DownloadCv(int applicationId)
+        {
+            var application = await _applicationService.GetByIdWithDetailsAsync(applicationId);
+            if (application is null)
+                return NotFound();
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+
+            var isOwningStudent = application.StudentProfile?.UserId == userId;
+            var isOwningCompany = application.Opportunity?.CompanyProfile?.UserId == userId;
+
+            if (!isOwningStudent && !isOwningCompany)
+                return Forbid();
+
+            // The candidate may always fetch their own CV; the company may not while the
+            // application is anonymous.
+            if (isOwningCompany && CandidateScreeningProjection.IsInBlindStage(application))
+                return Forbid();
+
+            if (string.IsNullOrWhiteSpace(application.CvFilePath))
+                return NotFound();
+
+            var stream = _fileService.OpenReadIfExists(application.CvFilePath);
+            if (stream is null)
+                return NotFound();
+
+            var downloadName = isOwningCompany
+                ? $"cv-application-{application.Id}{Path.GetExtension(application.CvFilePath)}"
+                : Path.GetFileName(application.CvFilePath);
+
+            return File(stream, "application/octet-stream", downloadName);
         }
     }
 }
