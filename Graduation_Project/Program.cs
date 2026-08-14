@@ -14,6 +14,7 @@ using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -146,6 +147,28 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await DbSeeder.SeedRolesAsync(services);
+}
+
+// Log the effective AI and matching configuration once, so the values actually in use at
+// runtime can be verified rather than inferred from appsettings.json. The API key is
+// reported only as present/missing, never echoed.
+{
+    var startupLogger = app.Services.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("Startup.EffectiveConfiguration");
+
+    var ai = app.Services.GetRequiredService<IOptions<AzureOpenAiOptions>>().Value;
+
+    startupLogger.LogInformation(
+        "Azure OpenAI configuration: Endpoint={Endpoint}, Deployment={Deployment}, " +
+        "Temperature={Temperature}, MaxOutputTokens={MaxOutputTokens}, " +
+        "MaxRetries={MaxRetries}, TimeoutSeconds={TimeoutSeconds}, ApiKeyPresent={ApiKeyPresent}",
+        ai.Endpoint,
+        ai.DeploymentName,
+        ai.Temperature,
+        ai.MaxOutputTokens,
+        ai.MaxRetries,
+        ai.TimeoutSeconds,
+        !string.IsNullOrWhiteSpace(ai.ApiKey));
 }
 
 app.MapHub<ChatHub>("/chatHub");

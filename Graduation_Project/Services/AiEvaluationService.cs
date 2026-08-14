@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.ClientModel.Primitives;
+using System.Text.Json;
 using Azure;
 using Azure.AI.OpenAI;
 using Graduation_Project.Services.Interfaces;
@@ -32,12 +33,33 @@ namespace Graduation_Project.Services
             if (string.IsNullOrWhiteSpace(_options.DeploymentName))
                 throw new Exception("AzureOpenAI DeploymentName is missing.");
 
+            // Transport-level configuration is set explicitly rather than left to SDK
+            // defaults: NetworkTimeout bounds each HTTP attempt, RetryPolicy governs
+            // retries on transient transport failures (429 / 5xx).
+            var clientOptions = new AzureOpenAIClientOptions
+            {
+                NetworkTimeout = TimeSpan.FromSeconds(_options.TimeoutSeconds),
+                RetryPolicy = new ClientRetryPolicy(maxRetries: _options.MaxRetries)
+            };
+
             var azureClient = new AzureOpenAIClient(
                 new Uri(_options.Endpoint),
-                new AzureKeyCredential(_options.ApiKey));
+                new AzureKeyCredential(_options.ApiKey),
+                clientOptions);
 
             _chatClient = azureClient.GetChatClient(_options.DeploymentName);
         }
+
+        /// <summary>
+        /// Inference parameters applied to every model call. Built per call because
+        /// ChatCompletionOptions is not documented as thread-safe for reuse.
+        /// </summary>
+        private ChatCompletionOptions BuildChatOptions() => new()
+        {
+            Temperature = (float)_options.Temperature,
+            MaxOutputTokenCount = _options.MaxOutputTokens,
+            ResponseFormat = ChatResponseFormat.CreateJsonObjectFormat()
+        };
 
         public async Task<ProjectEvaluationResultDto> EvaluateProjectAsync(string projectTitle, string projectDescription)
         {
@@ -76,7 +98,8 @@ namespace Graduation_Project.Services
                     {
                         new SystemChatMessage(systemPrompt),
                         new UserChatMessage(userPrompt)
-                    });
+                    },
+                    BuildChatOptions());
 
                 var raw = string.Concat(
                     response.Value.Content
@@ -151,7 +174,8 @@ namespace Graduation_Project.Services
                     {
                         new SystemChatMessage(systemPrompt),
                         new UserChatMessage(userPrompt)
-                    });
+                    },
+                    BuildChatOptions());
 
                 var raw = string.Concat(
                     response.Value.Content
