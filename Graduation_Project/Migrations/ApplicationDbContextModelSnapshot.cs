@@ -37,14 +37,22 @@ namespace Graduation_Project.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("DomainRelevanceScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<bool>("IsBlindApplication")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsIdentityRevealed")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("MatchPercentage")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<decimal?>("MatchPercentage")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("MatchStatus")
+                        .HasColumnType("int");
 
                     b.Property<string>("MatchSummary")
                         .HasColumnType("nvarchar(max)");
@@ -52,11 +60,19 @@ namespace Graduation_Project.Migrations
                     b.Property<int>("OpportunityId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("ProjectQualityScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<int>("StudentProfileId")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("TechnicalSkillFitScore")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -383,7 +399,8 @@ namespace Graduation_Project.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Score")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<string>("StrengthPoints")
                         .IsRequired()

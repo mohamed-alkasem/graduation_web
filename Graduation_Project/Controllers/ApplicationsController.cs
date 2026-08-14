@@ -6,7 +6,9 @@ using GraduationProject.DTOs.Application;
 using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Graduation_Project.ViewModels.Applications;
+using GraduationProject.Options;
 
 namespace Graduation_Project.Controllers
 {
@@ -16,18 +18,18 @@ namespace Graduation_Project.Controllers
         private readonly IApplicationService _applicationService;
         private readonly IStudentService _studentService;
         private readonly IFileService _fileService;
-        private readonly ICvTextExtractorService _cvTextExtractorService;
+        private readonly MatchWeightsOptions _matchWeights;
 
         public ApplicationsController(
             IApplicationService applicationService,
             IStudentService studentService,
             IFileService fileService,
-            ICvTextExtractorService cvTextExtractorService)
+            IOptions<MatchWeightsOptions> matchWeights)
         {
             _applicationService = applicationService;
             _studentService = studentService;
             _fileService = fileService;
-            _cvTextExtractorService = cvTextExtractorService;
+            _matchWeights = matchWeights.Value;
         }
 
         [Authorize(Roles = "Student")]
@@ -54,13 +56,13 @@ namespace Graduation_Project.Controllers
                 return RedirectToAction("Details", "Opportunities", new { id = dto.OpportunityId });
             }
 
-            var cvText = await _cvTextExtractorService.ExtractTextAsync(cvFile);
-
+            // The CV file is stored for the company to read (subject to blind-mode
+            // gating); its text is deliberately not extracted here, because it is not an
+            // input to matching and must not reach the model.
             var success = await _applicationService.ApplyToOpportunityAsync(
                 student.Id,
                 dto,
-                relativePath,
-                cvText);
+                relativePath);
 
             if (!success)
             {
@@ -131,6 +133,13 @@ namespace Graduation_Project.Controllers
                 PortfolioUrl = student.PortfolioUrl,
 
                 MatchPercentage = application.MatchPercentage,
+                TechnicalSkillFitScore = application.TechnicalSkillFitScore,
+                ProjectQualityScore = application.ProjectQualityScore,
+                DomainRelevanceScore = application.DomainRelevanceScore,
+                TechnicalSkillFitWeight = (decimal)_matchWeights.TechnicalSkillFit,
+                ProjectQualityWeight = (decimal)_matchWeights.ProjectQuality,
+                DomainRelevanceWeight = (decimal)_matchWeights.DomainRelevance,
+                IsMatchEvaluated = application.IsMatchEvaluated,
                 MatchSummary = application.MatchSummary,
                 CvFilePath = application.CvFilePath,
 

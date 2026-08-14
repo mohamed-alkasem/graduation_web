@@ -13,24 +13,27 @@ namespace Graduation_Project.Services
         private readonly IApplicationRepository _applicationRepository;
         private readonly IOpportunityRepository _opportunityRepository;
         private readonly IStudentRepository _studentRepository;
-        private readonly IAiEvaluationService _aiEvaluationService;
+        private readonly IMatchScoreCalculator _matchScoreCalculator;
         private readonly INotificationService _notificationService;
+        private readonly ILogger<ApplicationService> _logger;
 
         public ApplicationService(
             IApplicationRepository applicationRepository,
             IOpportunityRepository opportunityRepository,
             IStudentRepository studentRepository,
-            IAiEvaluationService aiEvaluationService,
-            INotificationService notificationService)
+            IMatchScoreCalculator matchScoreCalculator,
+            INotificationService notificationService,
+            ILogger<ApplicationService> logger)
         {
             _applicationRepository = applicationRepository;
             _opportunityRepository = opportunityRepository;
             _studentRepository = studentRepository;
-            _aiEvaluationService = aiEvaluationService;
+            _matchScoreCalculator = matchScoreCalculator;
             _notificationService = notificationService;
+            _logger = logger;
         }
 
-        public async Task<bool> ApplyToOpportunityAsync(int studentId, CreateApplicationDto dto, string cvFilePath, string cvText)
+        public async Task<bool> ApplyToOpportunityAsync(int studentId, CreateApplicationDto dto, string cvFilePath)
         {
             var existing = await _applicationRepository.GetByStudentAndOpportunityAsync(studentId, dto.OpportunityId);
             if (existing is not null)
@@ -40,29 +43,51 @@ namespace Graduation_Project.Services
             if (opportunity is null)
                 return false;
 
-            var student = await _studentRepository.GetByIdAsync(studentId);
+            // The full profile is needed so the calculator can see projects and skills.
+            var student = await _studentRepository.GetFullStudentProfileByIdAsync(studentId);
             if (student is null)
                 return false;
-
-            var effectiveCvText = string.IsNullOrWhiteSpace(cvText)
-                ? "CV dosyası yüklendi ancak metin çıkarılamadı."
-                : cvText;
-
-            var matchResult = await _aiEvaluationService.MatchCvToOpportunityAsync(
-                effectiveCvText,
-                opportunity.Description,
-                opportunity.RequiredSkills);
 
             var application = new Application
             {
                 StudentProfileId = studentId,
                 OpportunityId = dto.OpportunityId,
                 CvFilePath = cvFilePath,
-                MatchPercentage = matchResult.MatchPercentage,
-                MatchSummary = matchResult.Summary,
                 IsBlindApplication = dto.IsBlindApplication,
                 Status = ApplicationStatus.Pending
             };
+
+            // Scoring happens after the blind flag is set on the application, not before.
+            // (Previously the model call happened first, so the flag could never affect it.)
+            // Identity is excluded from the model payload regardless of the flag - see
+            // CandidatePayloadBuilder - so this ordering is defence in depth, not the
+            // primary protection.
+            var breakdown = await _matchScoreCalculator.CalculateAsync(student, opportunity);
+
+            application.MatchStatus = breakdown.Status;
+
+            if (breakdown.IsSuccess)
+            {
+                application.MatchPercentage = breakdown.WeightedTotal;
+                application.TechnicalSkillFitScore =
+                    breakdown[MatchScoreCalculator.TechnicalSkillFitComponent]?.Score;
+                application.ProjectQualityScore =
+                    breakdown[MatchScoreCalculator.ProjectQualityComponent]?.Score;
+                application.DomainRelevanceScore =
+                    breakdown[MatchScoreCalculator.DomainRelevanceComponent]?.Score;
+                application.MatchSummary = breakdown.Summary;
+            }
+            else
+            {
+                // Leave every score null. A failed calculation is not a score of zero,
+                // and the application itself must still be recorded.
+                _logger.LogWarning(
+                    "Application for student {StudentId} to opportunity {OpportunityId} was " +
+                    "saved without a match score: {Status} ({Reason}).",
+                    studentId, dto.OpportunityId, breakdown.Status, breakdown.FailureReason);
+
+                application.MatchSummary = null;
+            }
 
             await _applicationRepository.AddAsync(application);
             await _applicationRepository.SaveChangesAsync();

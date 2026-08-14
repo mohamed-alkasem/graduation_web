@@ -17,18 +17,15 @@ namespace Graduation_Project.Controllers.Api
         private readonly IApplicationService _applicationService;
         private readonly IStudentService _studentService;
         private readonly IFileService _fileService;
-        private readonly ICvTextExtractorService _cvTextExtractorService;
 
         public ApplicationsApiController(
             IApplicationService applicationService,
             IStudentService studentService,
-            IFileService fileService,
-            ICvTextExtractorService cvTextExtractorService)
+            IFileService fileService)
         {
             _applicationService = applicationService;
             _studentService = studentService;
             _fileService = fileService;
-            _cvTextExtractorService = cvTextExtractorService;
         }
 
         // Student: apply to opportunity
@@ -47,10 +44,11 @@ namespace Graduation_Project.Controllers.Api
             if (relativePath is null)
                 return BadRequest(ApiResponse.Fail("CV yüklenemedi."));
 
-            var cvText = await _cvTextExtractorService.ExtractTextAsync(cvFile);
-
+            // The CV file is stored for the company to read (subject to blind-mode
+            // gating); its text is deliberately not extracted here, because it is not an
+            // input to matching and must not reach the model.
             var success = await _applicationService.ApplyToOpportunityAsync(
-                student.Id, dto, relativePath, cvText);
+                student.Id, dto, relativePath);
 
             if (!success)
                 return Conflict(ApiResponse.Fail("Bu pozisyona zaten başvurdunuz."));

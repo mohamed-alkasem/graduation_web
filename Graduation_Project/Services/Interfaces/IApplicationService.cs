@@ -7,7 +7,12 @@ namespace Graduation_Project.Services.Interfaces
 {
     public interface IApplicationService
     {
-        Task<bool> ApplyToOpportunityAsync(int studentId, CreateApplicationDto dto, string cvFilePath, string cvText);
+        /// <summary>
+        /// Creates the application and computes its match score.
+        /// The CV text is deliberately not a parameter: the CV never reaches the model.
+        /// Matching runs on the student's projects and skill tags only.
+        /// </summary>
+        Task<bool> ApplyToOpportunityAsync(int studentId, CreateApplicationDto dto, string cvFilePath);
         Task<IEnumerable<Application>> GetApplicationsForOpportunityAsync(int opportunityId);
         Task<IEnumerable<Application>> FilterApplicantsAsync(int opportunityId, ApplicantFilterDto filter);
         Task UpdateApplicationStatusAsync(int applicationId, ApplicationStatus status);

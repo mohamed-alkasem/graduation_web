@@ -107,6 +107,15 @@ builder.Services.AddCors(options =>
 builder.Services.Configure<AzureOpenAiOptions>(
     builder.Configuration.GetSection(AzureOpenAiOptions.SectionName));
 
+builder.Services.Configure<MatchWeightsOptions>(
+    builder.Configuration.GetSection(MatchWeightsOptions.SectionName));
+
+// Fail fast on unusable weights rather than silently skewing every match score.
+builder.Configuration
+    .GetSection(MatchWeightsOptions.SectionName)
+    .Get<MatchWeightsOptions>()
+    ?.Validate();
+
 builder.Services.AddSignalR();
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -127,6 +136,7 @@ builder.Services.AddScoped<IOpportunityService, OpportunityService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
+builder.Services.AddScoped<IMatchScoreCalculator, MatchScoreCalculator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IFileService, FileService>();
@@ -169,6 +179,16 @@ using (var scope = app.Services.CreateScope())
         ai.MaxRetries,
         ai.TimeoutSeconds,
         !string.IsNullOrWhiteSpace(ai.ApiKey));
+
+    var weights = app.Services.GetRequiredService<IOptions<MatchWeightsOptions>>().Value;
+
+    startupLogger.LogInformation(
+        "Match score weights: TechnicalSkillFit={Technical}, ProjectQuality={Quality}, " +
+        "DomainRelevance={Domain}, Sum={Sum}",
+        weights.TechnicalSkillFit,
+        weights.ProjectQuality,
+        weights.DomainRelevance,
+        weights.Sum());
 }
 
 app.MapHub<ChatHub>("/chatHub");

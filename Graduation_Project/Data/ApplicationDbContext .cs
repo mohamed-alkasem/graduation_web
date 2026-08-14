@@ -43,6 +43,14 @@ namespace GraduationProject.Data
                 .HasForeignKey<CompanyProfile>(cp => cp.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Match score columns are percentages in 0-100 with two decimals.
+            // Declared explicitly so values are not silently truncated by the default.
+            builder.Entity<Application>().Property(a => a.MatchPercentage).HasPrecision(5, 2);
+            builder.Entity<Application>().Property(a => a.TechnicalSkillFitScore).HasPrecision(5, 2);
+            builder.Entity<Application>().Property(a => a.ProjectQualityScore).HasPrecision(5, 2);
+            builder.Entity<Application>().Property(a => a.DomainRelevanceScore).HasPrecision(5, 2);
+            builder.Entity<ProjectEvaluation>().Property(p => p.Score).HasPrecision(5, 2);
+
             // StudentSkill many-to-many
             builder.Entity<StudentSkill>()
                 .HasKey(ss => new { ss.StudentProfileId, ss.SkillId });

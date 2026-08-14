@@ -2,9 +2,19 @@
 
 @{
     ViewData["Title"] = "Aday Profili";
-    var matchScore = (int)Model.MatchPercentage;
+
+    var matchScore = Model.IsMatchEvaluated ? (int)Math.Round(Model.MatchPercentage!.Value) : 0;
     var matchColor = matchScore >= 70 ? "#22c55e" : (matchScore >= 40 ? "#f59e0b" : "#ef4444");
     var matchBarClass = matchScore >= 70 ? "score-high" : (matchScore >= 40 ? "score-medium" : "score-low");
+
+    // The three weighted components. Rendered from the stored values so the company
+    // sees how the total was formed, not only the total.
+    var components = new[]
+    {
+        ("Teknik Beceri Uyumu", Model.TechnicalSkillFitScore, Model.TechnicalSkillFitWeight, "mdi-code-tags"),
+        ("Proje Kalitesi",      Model.ProjectQualityScore,    Model.ProjectQualityWeight,    "mdi-folder-star-outline"),
+        ("Alan Uyumu",          Model.DomainRelevanceScore,   Model.DomainRelevanceWeight,   "mdi-target")
+    };
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -101,29 +111,80 @@
 
     <div class="col-lg-8">
         <div class="evaluation-card mb-4">
-            <div class="d-flex align-items-center gap-3 mb-3">
-                <div class="evaluation-score-ring @matchBarClass" style="font-size:1.4rem;">
-                    @matchScore<span style="font-size:.7rem;">%</span>
-                </div>
-                <div>
-                    <h5 class="mb-1 text-white">CV - İlan Eşleşme Oranı</h5>
-                    <div class="d-flex align-items-center gap-2 mt-1" style="max-width:280px;">
-                        <div class="match-bar-wrap">
-                            <div class="match-bar-fill" style="width:@matchScore%; background:@matchColor;"></div>
-                        </div>
-                        <span class="text-muted" style="font-size:.8rem; white-space:nowrap;">@matchScore / 100</span>
-                    </div>
-                </div>
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(Model.MatchSummary))
+            @if (!Model.IsMatchEvaluated)
             {
-                <div class="p-3 rounded" style="background:rgba(75,73,172,.1); border:1px solid rgba(75,73,172,.25);">
-                    <div class="evaluation-section-label" style="color:#a5b4fc;">
-                        <i class="mdi mdi-robot-outline me-1"></i>AI Eşleşme Analizi
-                    </div>
-                    <div class="evaluation-section-text">@Model.MatchSummary</div>
+                <div class="text-center py-3">
+                    <i class="mdi mdi-help-circle-outline" style="font-size:2.2rem; color:#fcd34d;"></i>
+                    <h5 class="mt-2 mb-1 text-white">Eşleşme hesaplanamadı</h5>
+                    <p class="text-muted mb-0" style="font-size:.85rem;">
+                        Bu başvuru için eşleşme puanı üretilemedi.
+                        <strong>Bu %0 anlamına gelmez</strong> &mdash; aday puanlanmamıştır.
+                    </p>
                 </div>
+            }
+            else
+            {
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="evaluation-score-ring @matchBarClass" style="font-size:1.4rem;">
+                        @matchScore<span style="font-size:.7rem;">%</span>
+                    </div>
+                    <div>
+                        <h5 class="mb-1 text-white">Aday - İlan Eşleşme Oranı</h5>
+                        <div class="d-flex align-items-center gap-2 mt-1" style="max-width:280px;">
+                            <div class="match-bar-wrap">
+                                <div class="match-bar-fill" style="width:@matchScore%; background:@matchColor;"></div>
+                            </div>
+                            <span class="text-muted" style="font-size:.8rem; white-space:nowrap;">@matchScore / 100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded mb-3"
+                     style="background:rgba(75,73,172,.08); border:1px solid rgba(75,73,172,.22);">
+                    <div class="evaluation-section-label mb-3" style="color:#a5b4fc;">
+                        <i class="mdi mdi-calculator-variant-outline me-1"></i>Puan Bileşenleri
+                    </div>
+
+                    @foreach (var (label, score, weight, icon) in components)
+                    {
+                        var value = score ?? 0m;
+                        var pct = (int)Math.Round(value);
+                        var barColor = pct >= 70 ? "#22c55e" : (pct >= 40 ? "#f59e0b" : "#ef4444");
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-white" style="font-size:.85rem;">
+                                    <i class="mdi @icon me-1"></i>@label
+                                    <span class="text-muted">(ağırlık %@((int)Math.Round(weight * 100)))</span>
+                                </span>
+                                <span class="text-muted" style="font-size:.82rem; white-space:nowrap;">
+                                    @pct / 100 &rarr; @((value * weight).ToString("0.#")) puan
+                                </span>
+                            </div>
+                            <div class="match-bar-wrap">
+                                <div class="match-bar-fill" style="width:@pct%; background:@barColor;"></div>
+                            </div>
+                        </div>
+                    }
+
+                    <hr style="border-color:#2f3138;" />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-white" style="font-size:.88rem;"><strong>Ağırlıklı Toplam</strong></span>
+                        <span style="font-size:.9rem; color:@matchColor;">
+                            <strong>@Model.MatchPercentage!.Value.ToString("0.##") / 100</strong>
+                        </span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.MatchSummary))
+                {
+                    <div class="p-3 rounded" style="background:rgba(75,73,172,.1); border:1px solid rgba(75,73,172,.25);">
+                        <div class="evaluation-section-label" style="color:#a5b4fc;">
+                            <i class="mdi mdi-information-outline me-1"></i>Eşleşme Özeti
+                        </div>
+                        <div class="evaluation-section-text">@Model.MatchSummary</div>
+                    </div>
+                }
             }
         </div>
 

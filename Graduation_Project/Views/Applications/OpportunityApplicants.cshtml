@@ -53,7 +53,21 @@ else
                         }
                     </td>
 
-                    <td><span class="badge badge-soft-info">@item.MatchPercentage%</span></td>
+                    <td>
+                        @if (item.IsMatchEvaluated)
+                        {
+                            <span class="badge badge-soft-info"
+                                  title="Teknik: @(item.TechnicalSkillFitScore?.ToString("0.#") ?? "-") / Proje: @(item.ProjectQualityScore?.ToString("0.#") ?? "-") / Alan: @(item.DomainRelevanceScore?.ToString("0.#") ?? "-")">
+                                @item.MatchPercentage!.Value.ToString("0.#")%
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-soft-warning" title="Eşleşme hesaplanamadı. Bu %0 anlamına gelmez.">
+                                Değerlendirilmedi
+                            </span>
+                        }
+                    </td>
                     <td>@(item.IsBlindApplication ? "Evet" : "Hayır")</td>
                     <td>
                         @{
