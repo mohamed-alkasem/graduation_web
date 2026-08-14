@@ -1,3 +1,5 @@
+using System.Text;
+using Graduation_Project.Hubs;
 using Graduation_Project.Repositories;
 using Graduation_Project.Repositories.Interfaces;
 using Graduation_Project.Services;
@@ -9,11 +11,19 @@ using GraduationProject.Repositories;
 using GraduationProject.Repositories.Interfaces;
 using GraduationProject.Services;
 using GraduationProject.Services.Interfaces;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Graduation_Project.Hubs;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Secrets are never stored in appsettings.json.
+// Local development  -> .NET User Secrets (see README-SECRETS.md)
+// Deployment         -> environment variables, e.g. AzureOpenAI__ApiKey / Jwt__SecretKey
+// Both sources are added after appsettings*.json so they override it.
+builder.Configuration.AddUserSecrets<Program>(optional: true);
+builder.Configuration.AddEnvironmentVariables();
 
 builder.Services.AddControllersWithViews();
 
@@ -31,10 +41,66 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Cookie auth for MVC
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Auth/Login";
     options.AccessDeniedPath = "/Auth/AccessDenied";
+    options.Events.OnRedirectToLogin = ctx =>
+    {
+        // API requests get 401 instead of redirect
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = 401;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = 403;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
+// JWT authentication for API
+var jwtKey = builder.Configuration["Jwt:SecretKey"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+{
+    throw new InvalidOperationException(
+        "Jwt:SecretKey is missing. Set it via User Secrets locally " +
+        "(dotnet user-secrets set \"Jwt:SecretKey\" \"...\") or the Jwt__SecretKey " +
+        "environment variable in deployment. See README-SECRETS.md.");
+}
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FlutterApp", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
 });
 
 builder.Services.Configure<AzureOpenAiOptions>(
@@ -53,7 +119,6 @@ builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<ISkillRepository, SkillRepository>();
 builder.Services.AddScoped<IMessageRepository, MessageRepository>();
 
-
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ICompanyService, CompanyService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -63,12 +128,11 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
-builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<ICvTextExtractorService, CvTextExtractorService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
-
 builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<JwtService>();
 
 var app = builder.Build();
 
@@ -77,6 +141,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -90,11 +155,15 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseCors("FlutterApp");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapControllers();
 
 app.Run();
