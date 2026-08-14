@@ -135,6 +135,10 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IOpportunityService, OpportunityService>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
+// Discards AI call telemetry. The live-verification harness swaps in a recording
+// implementation; the web application records nothing.
+builder.Services.AddSingleton<IAiCallObserver, NullAiCallObserver>();
+
 builder.Services.AddScoped<IAiEvaluationService, AiEvaluationService>();
 builder.Services.AddScoped<IMatchScoreCalculator, MatchScoreCalculator>();
 builder.Services.AddScoped<IAuthService, AuthService>();

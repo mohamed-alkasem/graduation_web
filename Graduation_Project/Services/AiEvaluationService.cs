@@ -16,18 +16,31 @@ namespace Graduation_Project.Services
         private readonly AzureOpenAiOptions _options;
         private readonly ChatClient _chatClient;
         private readonly ILogger<AiEvaluationService> _logger;
+        private readonly IAiCallObserver _observer;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNameCaseInsensitive = true
         };
 
+#if LIVE_CHECKS_CORRUPTION
+        /// <summary>
+        /// TEST ONLY. Compiled only under the LIVE_CHECKS_CORRUPTION constant, which no
+        /// normal build defines. When set, the first attempt of every model call has its
+        /// response replaced with malformed JSON so the retry path can be demonstrated
+        /// against the live service.
+        /// </summary>
+        public static bool CorruptFirstAttemptForTesting { get; set; }
+#endif
+
         public AiEvaluationService(
             IOptions<AzureOpenAiOptions> options,
-            ILogger<AiEvaluationService> logger)
+            ILogger<AiEvaluationService> logger,
+            IAiCallObserver observer)
         {
             _options = options.Value;
             _logger = logger;
+            _observer = observer;
 
             if (string.IsNullOrWhiteSpace(_options.Endpoint))
                 throw new Exception("AzureOpenAI Endpoint is missing.");
@@ -271,6 +284,14 @@ namespace Graduation_Project.Services
             {
                 string raw;
 
+                // Telemetry only. These locals are reported to the observer and are never
+                // read by the evaluation logic itself.
+                var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+                string? modelVersion = null;
+                string? finishReason = null;
+                string? region = null;
+                int? inputTokens = null, outputTokens = null, totalTokens = null;
+
                 try
                 {
                     var response = await _chatClient.CompleteChatAsync(
@@ -285,14 +306,32 @@ namespace Graduation_Project.Services
                         response.Value.Content
                             .Where(c => !string.IsNullOrWhiteSpace(c.Text))
                             .Select(c => c.Text));
+
+                    modelVersion = response.Value.Model;
+                    finishReason = response.Value.FinishReason.ToString();
+                    inputTokens = response.Value.Usage?.InputTokenCount;
+                    outputTokens = response.Value.Usage?.OutputTokenCount;
+                    totalTokens = response.Value.Usage?.TotalTokenCount;
+
+                    if (response.GetRawResponse()?.Headers
+                            .TryGetValue("x-ms-region", out var regionHeader) == true)
+                    {
+                        region = regionHeader;
+                    }
                 }
                 catch (Exception ex)
                 {
+                    stopwatch.Stop();
+
                     _logger.LogError(
                         ex,
                         "{Operation}: model call failed on attempt {Attempt}/{MaxAttempts}. " +
                         "Reporting ServiceError.",
                         operationName, attempt, maxAttempts);
+
+                    _observer.Record(new AiCallTelemetry(
+                        operationName, attempt, maxAttempts, false, ex.Message,
+                        null, null, null, null, null, stopwatch.ElapsedMilliseconds));
 
                     return new ModelOutcome<T>
                     {
@@ -302,7 +341,26 @@ namespace Graduation_Project.Services
                     };
                 }
 
+                stopwatch.Stop();
+
+#if LIVE_CHECKS_CORRUPTION
+                // TEST ONLY. Compiled only when LIVE_CHECKS_CORRUPTION is defined, which no
+                // normal build does. Lets the live-verification harness prove the retry loop
+                // recovers from a genuinely malformed first response.
+                if (CorruptFirstAttemptForTesting && attempt == 1)
+                {
+                    raw = "{ \"score\": 42, this is deliberately malformed JSON";
+                }
+#endif
+
                 lastRaw = raw;
+
+                void ReportAttempt(bool succeeded, string? reason) =>
+                    _observer.Record(new AiCallTelemetry(
+                        operationName, attempt, maxAttempts, succeeded, reason,
+                        modelVersion, finishReason,
+                        inputTokens, outputTokens, totalTokens,
+                        stopwatch.ElapsedMilliseconds, region));
 
                 // --- parse ---
                 T? parsed;
@@ -314,6 +372,7 @@ namespace Graduation_Project.Services
                 {
                     lastReason = $"response did not parse as JSON: {ex.Message}";
                     LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    ReportAttempt(false, lastReason);
                     continue;
                 }
 
@@ -321,6 +380,7 @@ namespace Graduation_Project.Services
                 {
                     lastReason = "response deserialised to null";
                     LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    ReportAttempt(false, lastReason);
                     continue;
                 }
 
@@ -330,8 +390,11 @@ namespace Graduation_Project.Services
                 {
                     lastReason = validationError;
                     LogRetry(operationName, attempt, maxAttempts, lastReason);
+                    ReportAttempt(false, lastReason);
                     continue;
                 }
+
+                ReportAttempt(true, null);
 
                 if (attempt > 1)
                 {
