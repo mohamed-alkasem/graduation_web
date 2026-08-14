@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Graduation_Project", "Gradu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Graduation_Project.Tests", "Graduation_Project.Tests\Graduation_Project.Tests.csproj", "{28C107C7-040D-4446-A75E-69EF717EB9E3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Graduation_Project.LiveChecks", "Graduation_Project.LiveChecks\Graduation_Project.LiveChecks.csproj", "{2863E860-D789-48BA-B085-076B4F4F7FAE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{28C107C7-040D-4446-A75E-69EF717EB9E3}.Release|x64.Build.0 = Release|Any CPU
 		{28C107C7-040D-4446-A75E-69EF717EB9E3}.Release|x86.ActiveCfg = Release|Any CPU
 		{28C107C7-040D-4446-A75E-69EF717EB9E3}.Release|x86.Build.0 = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|x64.Build.0 = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Debug|x86.Build.0 = Debug|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|x64.ActiveCfg = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|x64.Build.0 = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|x86.ActiveCfg = Release|Any CPU
+		{2863E860-D789-48BA-B085-076B4F4F7FAE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

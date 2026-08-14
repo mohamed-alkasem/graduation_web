@@ -1,0 +1,83 @@
+{
+  "_comment": [
+    "Five test projects written by the author of this harness for the live-verification run.",
+    "They are fictional and contain no personal data. Nothing here is taken from",
+    "wwwroot/uploads, which holds real CVs belonging to real people.",
+    "Each project deliberately targets a different technical domain and stack so that",
+    "domain-tag extraction has something to distinguish. Lengths are in the range a",
+    "student would realistically write (approximately 160-220 words)."
+  ],
+  "projects": [
+    {
+      "id": "P1",
+      "domain": "e-commerce",
+      "title": "Stok ve Sipariş Yönetim Sistemi",
+      "description": "Küçük ölçekli e-ticaret işletmeleri için geliştirilmiş bir stok ve sipariş yönetim sistemi. Backend ASP.NET Core 8 Web API ile yazıldı, veri erişimi Entity Framework Core üzerinden SQL Server'a yapılıyor. Repository ve Unit of Work desenleri kullanılarak veri katmanı iş mantığından ayrıldı. Sipariş oluşturma, stok düşme ve iade işlemleri tek bir veritabanı transaction'ı içinde yürütülüyor; eşzamanlı sipariş durumunda stok tutarlılığını korumak için satır bazlı iyimser kilitleme (rowversion) uygulandı. Kimlik doğrulama JWT tabanlı, roller yönetici ve depo personeli olarak ayrıldı. Ürün görselleri Azure Blob Storage'da tutuluyor. Frontend React ve TypeScript ile yazıldı, durum yönetimi için Redux Toolkit kullanıldı. Düşük stok seviyeleri için arka planda çalışan bir Hangfire job'ı günlük e-posta uyarısı gönderiyor. Raporlama ekranında aylık satış ve en çok satan ürünler grafikleri Chart.js ile gösteriliyor. Birim testleri xUnit ile yazıldı, veri katmanı testlerinde EF Core InMemory provider kullanıldı. Proje Docker Compose ile ayağa kaldırılabiliyor ve GitHub Actions üzerinde build ve test adımları otomatik çalışıyor."
+    },
+    {
+      "id": "P2",
+      "domain": "healthcare",
+      "title": "Göğüs Röntgeni Ön Değerlendirme Aracı",
+      "description": "Göğüs röntgeni görüntülerinde pnömoni belirtilerini ön eleme amacıyla işaretleyen bir derin öğrenme uygulaması. Model Python ve PyTorch ile geliştirildi; ImageNet üzerinde önceden eğitilmiş bir DenseNet-121 mimarisi, halka açık NIH ChestX-ray14 veri kümesinin bir alt kümesi üzerinde transfer öğrenme ile ince ayarlandı. Veri artırma adımında rastgele döndürme, yatay çevirme ve kontrast değişimi uygulandı; sınıf dengesizliği ağırlıklı çapraz entropi kaybı ile ele alındı. Değerlendirme hasta bazlı ayrılmış bir test kümesinde yapıldı ve AUROC, duyarlılık ile özgüllük raporlandı. Modelin hangi bölgeye baktığını göstermek için Grad-CAM ısı haritaları üretiliyor. Çıkarım servisi FastAPI ile sunuluyor, DICOM dosyaları pydicom ile okunup PNG'ye dönüştürülüyor. Sonuçlar PostgreSQL'de saklanıyor, arayüz basit bir Streamlit paneli. Uygulama açıkça bir tanı aracı değildir; radyoloğa öncelik sıralaması önermek için tasarlandı ve her ekranda bu uyarı gösteriliyor. Eğitim ve çıkarım adımları Docker imajı içinde tekrarlanabilir biçimde paketlendi."
+    },
+    {
+      "id": "P3",
+      "domain": "fintech",
+      "title": "Gerçek Zamanlı Ödeme Dolandırıcılık Tespiti",
+      "description": "Kart işlemlerinde şüpheli hareketleri gerçek zamanlı olarak işaretleyen bir olay tabanlı sistem. Servisler Java 21 ve Spring Boot ile yazıldı. İşlem olayları Apache Kafka üzerinden akıyor, Kafka Streams ile kullanıcı başına kayan zaman pencerelerinde işlem sayısı, toplam tutar ve farklı ülke sayısı gibi öznitelikler hesaplanıyor. Kural motoru bu özniteliklere basit eşik kuralları uyguluyor; ayrıca geçmiş veriyle eğitilmiş bir gradient boosting modeli risk skoru üretiyor ve iki sinyal birleştirilerek karar veriliyor. Düşük gecikme gereksinimi nedeniyle sıcak öznitelikler Redis'te tutuluyor, kalıcı kayıtlar PostgreSQL'e yazılıyor. Idempotent tüketici tasarımı sayesinde yeniden işlenen olaylar mükerrer alarm üretmiyor. Alarmlar bir inceleme kuyruğuna düşüyor ve analistin verdiği karar geri besleme olarak saklanıyor. Sistem gözlemlenebilirliği için Micrometer metrikleri Prometheus'a aktarılıyor ve Grafana panolarında uçtan uca gecikme izleniyor. Yük testleri Gatling ile yapıldı; testlerde saniyede yaklaşık üç bin olay işlenirken 95. yüzdelik gecikme 200 milisaniyenin altında kaldı."
+    },
+    {
+      "id": "P4",
+      "domain": "logistics",
+      "title": "Şehir İçi Dağıtım Rota Optimizasyonu",
+      "description": "Şehir içi kurye dağıtımı için araç rotalama problemini çözen bir servis. Çekirdek optimizasyon Go dili ile yazıldı; zaman pencereli kapasiteli araç rotalama problemi için önce açgözlü bir başlangıç çözümü üretiliyor, ardından 2-opt ve or-opt komşulukları kullanan bir tavlama benzetimi ile iyileştiriliyor. Mesafe ve süre matrisi OpenStreetMap verisi üzerinden kurulan yerel bir OSRM örneğinden alınıyor, sonuçlar Redis'te önbelleğe alınıyor. Teslimat noktaları, araç kapasiteleri ve zaman pencereleri PostgreSQL'de PostGIS eklentisiyle saklanıyor. Servis gRPC arayüzü sunuyor, uzun süren optimizasyon işleri bir kuyruk üzerinden asenkron çalışıyor ve ilerleme durumu sorgulanabiliyor. Kurye mobil uygulaması için ayrı bir REST katmanı var. Çözüm kalitesi, Solomon kıyaslama örnekleri üzerinde bilinen en iyi sonuçlarla karşılaştırılarak ölçüldü; ortalama sapma yüzde altı civarında kaldı. Eşzamanlılık Go rutinleri ve worker havuzu ile yönetiliyor, yarış durumları race detector ile test edildi. Dağıtım Kubernetes üzerinde yapılıyor ve yatay ölçekleme yük kuyruğu uzunluğuna göre ayarlanıyor."
+    },
+    {
+      "id": "P5",
+      "domain": "education",
+      "title": "Çevrimdışı Çalışabilen Mobil Öğrenme Uygulaması",
+      "description": "Sınırlı internet erişimi olan öğrenciler için tasarlanmış bir mobil öğrenme uygulaması. Uygulama Flutter ile yazıldı ve tek kod tabanından Android ile iOS'a derleniyor. Ders içerikleri, videolar ve testler cihaza indirilip SQLite veritabanında saklanıyor, böylece uygulama tamamen çevrimdışı kullanılabiliyor. Bağlantı geri geldiğinde yerel değişiklikler ile sunucu durumu arasında son yazan kazanır kuralına dayanan, çakışma günlüğü tutan bir eşitleme katmanı devreye giriyor. Kimlik doğrulama ve içerik dağıtımı Firebase Authentication ve Cloud Firestore üzerinden yapılıyor, büyük video dosyaları Firebase Storage'da tutuluyor. Öğrencinin ilerleyişi aralıklı tekrar algoritmasına göre değerlendiriliyor ve tekrar edilmesi gereken konular öneriliyor. Durum yönetimi için Riverpod, yerel veri erişimi için Drift kullanıldı. Erişilebilirlik tarafında ekran okuyucu etiketleri, ayarlanabilir yazı tipi boyutu ve yüksek kontrast teması desteği eklendi. Uygulama düşük donanımlı cihazlarda test edildi ve ilk açılış süresi iki saniyenin altında tutuldu. Widget testleri ve entegrasyon testleri Flutter test araçlarıyla yazıldı."
+    }
+  ],
+
+  "_discriminationProbeComment": [
+    "Supplementary probe, added after the first live run returned an identical score for",
+    "all five projects above. These are deliberately thin descriptions of the SAME five",
+    "projects, plus one near-empty entry. If the scorer responds to description quality",
+    "at all, these should score below the detailed versions. This distinguishes",
+    "'the model always says the same number' from 'these five fixtures are uniformly",
+    "well written', which are very different findings for the paper."
+  ],
+  "discriminationProbe": [
+    {
+      "id": "T1",
+      "domain": "e-commerce",
+      "title": "Stok ve Sipariş Yönetim Sistemi",
+      "description": "Stok takibi yapan bir web uygulaması yaptım. C# kullandım."
+    },
+    {
+      "id": "T2",
+      "domain": "healthcare",
+      "title": "Göğüs Röntgeni Ön Değerlendirme Aracı",
+      "description": "Röntgen görüntülerini sınıflandıran bir program. Python ile yazıldı."
+    },
+    {
+      "id": "T3",
+      "domain": "fintech",
+      "title": "Gerçek Zamanlı Ödeme Dolandırıcılık Tespiti",
+      "description": "Sahte işlemleri bulan bir sistem. Java kullandım."
+    },
+    {
+      "id": "T4",
+      "domain": "logistics",
+      "title": "Şehir İçi Dağıtım Rota Optimizasyonu",
+      "description": "Kuryeler için rota hesaplayan bir servis yazdım."
+    },
+    {
+      "id": "T5",
+      "domain": "education",
+      "title": "Mobil Öğrenme Uygulaması",
+      "description": "Bir mobil uygulama."
+    }
+  ]
+}
