@@ -40,6 +40,30 @@ namespace Graduation_Project.Services
             Opts, MatchTimeout);
 
         /// <summary>
+        /// Technology names that are indistinguishable from a hostname.
+        ///
+        /// "asp.net" is a label followed by a top-level domain, so the URL pattern
+        /// matched it and every mention of ASP.NET left here as "[REDACTED] Core" -
+        /// deleting the single most important skill token in this codebase's own domain
+        /// before the model ever saw it. The same held for VB.NET, ADO.NET and socket.io.
+        ///
+        /// These are matched as whole tokens and passed through unchanged. A genuine host
+        /// such as example.net or ayse.dev is still redacted.
+        /// </summary>
+        private static readonly HashSet<string> TechnologyNamesThatLookLikeHosts =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                "asp.net",
+                "vb.net",
+                "ado.net",
+                "ef.net",
+                "socket.io",
+                "swagger.io",
+                "redux.js",
+                "d3.js"
+            };
+
+        /// <summary>
         /// Collects the identifying values known from a profile, longest first so that
         /// "Ada Lovelace" is redacted before the shorter "Ada" can partially match.
         /// </summary>
@@ -87,6 +111,30 @@ namespace Graduation_Project.Services
         }
 
         /// <summary>
+        /// The identifiers used on the model boundary: everything
+        /// <see cref="CollectKnownIdentifiers"/> finds, plus the institution and faculty.
+        ///
+        /// The institution is not an identifier of the individual, but it narrows a
+        /// candidate down sharply and has no bearing on skill extraction or project
+        /// quality, so it is scrubbed from free text as well.
+        ///
+        /// Shared by both model-facing paths - the candidate payload used for matching and
+        /// the project-evaluation call - so the two cannot drift apart.
+        /// </summary>
+        public static List<string> CollectModelBoundaryIdentifiers(StudentProfile student)
+        {
+            ArgumentNullException.ThrowIfNull(student);
+
+            return CollectKnownIdentifiers(student)
+                .Concat(new[] { student.University, student.Faculty }
+                    .Where(v => !string.IsNullOrWhiteSpace(v))
+                    .Select(v => v.Trim()))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(v => v.Length)
+                .ToList();
+        }
+
+        /// <summary>
         /// Redacts known identifier values and anything shaped like an e-mail address,
         /// URL or phone number.
         /// </summary>
@@ -105,7 +153,14 @@ namespace Graduation_Project.Services
             }
 
             result = EmailPattern.Replace(result, Redaction);
-            result = UrlPattern.Replace(result, Redaction);
+
+            // A technology name that happens to look like a hostname is left alone;
+            // anything else matching the URL shape is redacted.
+            result = UrlPattern.Replace(result, match =>
+                TechnologyNamesThatLookLikeHosts.Contains(match.Value.Trim())
+                    ? match.Value
+                    : Redaction);
+
             result = PhonePattern.Replace(result, Redaction);
 
             return result.Trim();

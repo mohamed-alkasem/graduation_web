@@ -95,5 +95,42 @@ namespace Graduation_Project.Tests
             Assert.Contains("no projects", promptText, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("none declared", promptText, StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>
+        /// A technology name that looks like a hostname must survive scrubbing.
+        ///
+        /// "asp.net" is a label plus a top-level domain, so the URL pattern matched it and
+        /// every mention of ASP.NET reached the model as "[REDACTED] Core". In a .NET
+        /// codebase that removed the most important skill token in the text.
+        /// </summary>
+        [Theory]
+        [InlineData("ASP.NET Core ve SQL Server kullanildi.", "ASP.NET Core")]
+        [InlineData("VB.NET ile yazildi.", "VB.NET")]
+        [InlineData("ADO.NET veri erisimi.", "ADO.NET")]
+        [InlineData("socket.io ile gerceklesti.", "socket.io")]
+        public void Technology_names_that_look_like_hosts_survive_scrubbing(
+            string text, string mustSurvive)
+        {
+            var scrubbed = IdentityTextScrubber.Scrub(text, Array.Empty<string>());
+
+            Assert.Contains(mustSurvive, scrubbed);
+            Assert.DoesNotContain(IdentityTextScrubber.Redaction, scrubbed);
+        }
+
+        /// <summary>
+        /// The exemption is for those names only: a real host is still redacted, including
+        /// one on the same top-level domain.
+        /// </summary>
+        [Theory]
+        [InlineData("Kaynak: example.net adresinde.")]
+        [InlineData("Portfolyo: ayseyilmaz.dev")]
+        [InlineData("https://github.com/ayseyilmaz/stok-takip")]
+        [InlineData("www.ayseyilmaz.com.tr")]
+        public void Real_hosts_are_still_redacted(string text)
+        {
+            var scrubbed = IdentityTextScrubber.Scrub(text, Array.Empty<string>());
+
+            Assert.Contains(IdentityTextScrubber.Redaction, scrubbed);
+        }
     }
 }

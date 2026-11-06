@@ -13,6 +13,9 @@ namespace GraduationProject.Models
         public string WeaknessPoints { get; set; } = string.Empty;
         public string ImprovementSuggestions { get; set; } = string.Empty;
 
-        public string? RawAiResponse { get; set; }
+        // There is deliberately no RawAiResponse column. The full model completion used to
+        // be persisted here, which stored an echo of the student's free text - including
+        // anything the scrubber was meant to keep out of the record - indefinitely and
+        // with no access control of its own. Only the parsed fields above are kept.
     }
 }

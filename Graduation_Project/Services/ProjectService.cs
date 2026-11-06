@@ -89,7 +89,21 @@ namespace Graduation_Project.Services
             _projectRepository.Update(project);
             await _projectRepository.SaveChangesAsync();
 
-            var result = await _aiEvaluationService.EvaluateProjectAsync(project.Title, project.Description);
+            // Identity is stripped on this path too. Project titles and descriptions are
+            // student-written and routinely contain the author's own name, an e-mail
+            // address or a repository link; this call used to send them verbatim while the
+            // matching path scrubbed them, so the same text was protected on one boundary
+            // and not the other. The repository URL is never sent at all - it is not
+            // passed here, and the scrubber redacts it if it appears in the prose.
+            var identifiers = project.StudentProfile is null
+                ? new List<string>()
+                : IdentityTextScrubber.CollectModelBoundaryIdentifiers(project.StudentProfile);
+
+            var scrubbedTitle = IdentityTextScrubber.Scrub(project.Title, identifiers);
+            var scrubbedDescription = IdentityTextScrubber.Scrub(project.Description, identifiers);
+
+            var result = await _aiEvaluationService.EvaluateProjectAsync(
+                scrubbedTitle, scrubbedDescription);
 
             // A failed evaluation is not a score of zero. Mark the project Failed and leave
             // any previous evaluation untouched rather than overwriting it with a placeholder.
@@ -110,8 +124,7 @@ namespace Graduation_Project.Services
                     Score = result.Score,
                     StrengthPoints = result.StrengthPoints,
                     WeaknessPoints = result.WeaknessPoints,
-                    ImprovementSuggestions = result.ImprovementSuggestions,
-                    RawAiResponse = result.RawResponse
+                    ImprovementSuggestions = result.ImprovementSuggestions
                 };
 
                 await _projectEvaluationRepository.AddAsync(evaluation);
@@ -122,7 +135,6 @@ namespace Graduation_Project.Services
                 project.ProjectEvaluation.StrengthPoints = result.StrengthPoints;
                 project.ProjectEvaluation.WeaknessPoints = result.WeaknessPoints;
                 project.ProjectEvaluation.ImprovementSuggestions = result.ImprovementSuggestions;
-                project.ProjectEvaluation.RawAiResponse = result.RawResponse;
                 project.ProjectEvaluation.UpdatedAt = DateTime.UtcNow;
 
                 _projectEvaluationRepository.Update(project.ProjectEvaluation);

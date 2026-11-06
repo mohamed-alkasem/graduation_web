@@ -24,24 +24,17 @@ namespace Graduation_Project.Services
         {
             ArgumentNullException.ThrowIfNull(student);
 
-            var knownIdentifiers = IdentityTextScrubber.CollectKnownIdentifiers(student);
+            var identifiersForText = IdentityTextScrubber.CollectModelBoundaryIdentifiers(student);
 
-            // The institution is not an identifier of the individual, but it narrows a
-            // candidate down sharply and has no bearing on skill extraction, so it is
-            // scrubbed from free text too.
-            var identifiersForText = knownIdentifiers
-                .Concat(new[] { student.University, student.Faculty }
-                    .Where(v => !string.IsNullOrWhiteSpace(v))
-                    .Select(v => v.Trim()))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(v => v.Length)
-                .ToList();
-
+            // Scrub first, then truncate: truncating first could cut a name in half and
+            // leave a fragment the scrubber no longer recognises.
             var projects = (student.Projects ?? new List<Project>())
                 .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new SanitisedProject(
-                    IdentityTextScrubber.Scrub(p.Title, identifiersForText),
-                    IdentityTextScrubber.Scrub(p.Description, identifiersForText)))
+                    PromptText.TruncateDescription(
+                        IdentityTextScrubber.Scrub(p.Title, identifiersForText)),
+                    PromptText.TruncateDescription(
+                        IdentityTextScrubber.Scrub(p.Description, identifiersForText))))
                 .ToList();
 
             var skillTags = (student.StudentSkills ?? new List<StudentSkill>())
