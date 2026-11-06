@@ -87,6 +87,10 @@ namespace Graduation_Project.Services
             string projectTitle,
             string projectDescription)
         {
+            // The rubric below is an anchored band scale. Before it existed the model was
+            // asked for a 0-100 score with no definition of what the numbers meant, and it
+            // returned 92 for five substantially different projects: it was scoring how
+            // much the student had written rather than what the work demonstrated.
             const string systemPrompt = """
                 You are an expert software project evaluator.
 
@@ -104,14 +108,23 @@ namespace Graduation_Project.Services
                   "weaknessPoints": "Türkçe açıklama",
                   "improvementSuggestions": "Türkçe açıklama"
                 }
+
+                Score the project from 0 to 100 using these bands, based only on what the description explicitly demonstrates; treat anything not mentioned as absent.
+                0–25: idea or early prototype; core features missing; no tests or deployment.
+                26–50: some core features implemented but incomplete; little documentation; no tests.
+                51–75: core features working with a reasonable architecture; some documentation or tests.
+                76–90: complete and well structured, with tests and documentation; deployable.
+                91–100: production grade: comprehensive tests, CI/CD, monitoring and security measures; deployed and in use.
                 """;
 
+            // Hard bound on what leaves the system, applied at the integration boundary so
+            // no caller can bypass it.
             var userPrompt = $"""
                 Project Title:
-                {projectTitle}
+                {PromptText.TruncateDescription(projectTitle)}
 
                 Project Description:
-                {projectDescription}
+                {PromptText.TruncateDescription(projectDescription)}
                 """;
 
             var outcome = await CallModelAsync<ProjectEvaluationJson>(
