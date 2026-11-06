@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Evaluation.ApiVersionProbe</RootNamespace>
+    <AssemblyName>ApiVersionProbe</AssemblyName>
+  </PropertyGroup>
+
+  <!--
+    References the web project so the probe exercises the REAL AiEvaluationService -
+    its own client construction, its own ChatCompletionOptions, its own retry loop.
+    Nothing is copy-pasted, and no application code is modified.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\Graduation_Project\Graduation_Project.csproj" />
+  </ItemGroup>
+
+</Project>
