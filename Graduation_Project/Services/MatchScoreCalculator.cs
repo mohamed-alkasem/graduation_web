@@ -89,16 +89,16 @@ namespace Graduation_Project.Services
                     $"Posting tag extraction failed: {postingTags.FailureReason}");
             }
 
-            // Required skills come from the posting's explicit field plus anything the
-            // model recognised in the posting text.
-            var requiredSkills = Normalize(
-                ParseDelimitedSkills(opportunity.RequiredSkills).Concat(postingTags.Skills));
+            // Required skills come from the posting's explicit RequiredSkills field and
+            // nothing else. They used to be unioned with whatever the model recognised in
+            // the posting prose, which inflated the denominator with tags the employer
+            // never asked for and made the score depend on the model's reading of the
+            // advert. The denominator is now exactly what the employer typed.
+            var requiredSkills = Normalize(ParseDelimitedSkills(opportunity.RequiredSkills));
 
-            // Evidenced skills come from the candidate's projects and declared tags.
-            var evidencedSkills = Normalize(
-                candidateTags.Skills.Concat(payload.SkillTags));
-
-            var (skillFit, matched, missing) = ComputeSkillFit(requiredSkills, evidencedSkills);
+            // Evidenced skills are the candidate's own two sources: skills the model found
+            // in their project text, and the skill tags they declared on their profile.
+            var evidencedSkills = Normalize(candidateTags.Skills.Concat(payload.SkillTags));
 
             var evaluatedScores = (student.Projects ?? new List<Project>())
                 .Where(p => p.EvaluationStatus == ProjectEvaluationStatus.Evaluated
@@ -106,25 +106,51 @@ namespace Graduation_Project.Services
                 .Select(p => p.ProjectEvaluation!.Score)
                 .ToList();
 
-            var projectQuality = ComputeProjectQuality(evaluatedScores);
+            return Score(
+                requiredSkills: requiredSkills,
+                evidencedSkills: evidencedSkills,
+                evaluatedProjectScores: evaluatedScores,
+                postingDomains: Normalize(postingTags.Domains),
+                candidateDomains: Normalize(candidateTags.Domains),
+                weights: _weights,
+                projectsConsidered: (student.Projects ?? new List<Project>()).Count);
+        }
 
-            var requiredDomains = Normalize(postingTags.Domains);
-            var candidateDomains = Normalize(candidateTags.Domains);
+        /// <summary>
+        /// Scores a candidate against a posting from tag sets that have already been
+        /// extracted. This is the whole of the scoring arithmetic; <see cref="CalculateAsync"/>
+        /// is just this method plus the two model calls that produce its inputs.
+        ///
+        /// Exposed so an offline evaluation can score many candidate-posting pairs from
+        /// one set of extracted tags without re-calling the model, and without any
+        /// duplicate of the formulas living outside this class.
+        /// </summary>
+        public static MatchScoreBreakdownDto Score(
+            IReadOnlyCollection<string> requiredSkills,
+            IReadOnlyCollection<string> evidencedSkills,
+            IReadOnlyCollection<decimal> evaluatedProjectScores,
+            IReadOnlyCollection<string> postingDomains,
+            IReadOnlyCollection<string> candidateDomains,
+            MatchWeightsOptions weights,
+            int projectsConsidered = 0)
+        {
+            var (skillFit, matched, missing) = ComputeSkillFit(requiredSkills, evidencedSkills);
+            var projectQuality = ComputeProjectQuality(evaluatedProjectScores);
             var (domainRelevance, matchedDomains) =
-                ComputeDomainRelevance(requiredDomains, candidateDomains);
+                ComputeDomainRelevance(postingDomains, candidateDomains);
 
             return BuildBreakdown(
                 technicalSkillFit: skillFit,
                 projectQuality: projectQuality,
                 domainRelevance: domainRelevance,
-                weights: _weights,
+                weights: weights,
                 matchedSkills: matched,
                 missingSkills: missing,
                 matchedDomains: matchedDomains,
                 requiredSkillCount: requiredSkills.Count,
-                requiredDomainCount: requiredDomains.Count,
-                projectsConsidered: (student.Projects ?? new List<Project>()).Count,
-                evaluatedProjectsConsidered: evaluatedScores.Count);
+                requiredDomainCount: postingDomains.Count,
+                projectsConsidered: projectsConsidered,
+                evaluatedProjectsConsidered: evaluatedProjectScores.Count);
         }
 
         // -----------------------------------------------------------------
@@ -244,9 +270,14 @@ namespace Graduation_Project.Services
             var matched = new List<string>();
             var missing = new List<string>();
 
+            // Exact set membership on canonical forms. O(1) per lookup, and - more to the
+            // point - a required skill is either evidenced or it is not.
+            var evidenced = new HashSet<string>(
+                evidencedSkills.Select(Canonicalise), StringComparer.Ordinal);
+
             foreach (var required in requiredSkills)
             {
-                if (evidencedSkills.Any(evidenced => TagsMatch(required, evidenced)))
+                if (evidenced.Contains(Canonicalise(required)))
                     matched.Add(required);
                 else
                     missing.Add(required);
@@ -293,29 +324,69 @@ namespace Graduation_Project.Services
         }
 
         /// <summary>
-        /// Two tags match when they are equal after normalisation, or when one contains
-        /// the other. The length guard keeps short tags such as "go" or "r" from
-        /// matching every word that happens to contain those letters.
+        /// Canonical spellings for tags that mean the same technology. Keys and values are
+        /// both written in canonical form (see <see cref="Canonicalise"/>), because the map
+        /// is applied after canonicalisation.
+        ///
+        /// Deliberately small. An alias is a statement that two names denote one
+        /// technology; it is not a place to encode "related to", which is how substring
+        /// matching came to treat React Native as React.
+        /// </summary>
+        private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)
+        {
+            ["js"] = "javascript",
+            ["ts"] = "typescript",
+            ["ef core"] = "entity framework core",
+            ["efcore"] = "entity framework core",
+            ["dotnet"] = "net",
+            ["mssql"] = "sql server",
+            ["mssql server"] = "sql server",
+            ["postgres"] = "postgresql",
+            ["psql"] = "postgresql",
+            ["k8s"] = "kubernetes",
+            ["py"] = "python",
+            ["golang"] = "go"
+        };
+
+        /// <summary>
+        /// Reduces a tag to the form used for comparison: lower-cased, punctuation
+        /// removed, whitespace collapsed, then mapped through <see cref="Aliases"/>.
+        ///
+        /// Punctuation is dropped rather than replaced with a space so that "ef core
+        /// in-memory" and "ef core inmemory" converge, while "react" and "react native"
+        /// stay distinct - the two tags are different technologies and must not match.
+        /// '#' and '+' survive, because "c#" and "c++" are names.
+        /// </summary>
+        public static string Canonicalise(string? tag)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+                return string.Empty;
+
+            var chars = tag
+                .Trim()
+                .ToLowerInvariant()
+                .Where(c => char.IsLetterOrDigit(c) || c == '#' || c == '+' || char.IsWhiteSpace(c))
+                .ToArray();
+
+            var cleaned = Regex.Replace(new string(chars), @"\s+", " ").Trim();
+
+            return Aliases.TryGetValue(cleaned, out var canonical) ? canonical : cleaned;
+        }
+
+        /// <summary>
+        /// Two tags match when their canonical forms are equal. Nothing else matches:
+        /// substring containment was removed because it made "react" match "react native"
+        /// and "asp.net" match "asp.net core", silently crediting skills the candidate had
+        /// not evidenced.
         /// </summary>
         public static bool TagsMatch(string a, string b)
         {
-            if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
+            var left = Canonicalise(a);
+
+            if (left.Length == 0)
                 return false;
 
-            if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            const int minimumLengthForSubstringMatch = 3;
-
-            if (a.Length >= minimumLengthForSubstringMatch &&
-                b.Contains(a, StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            if (b.Length >= minimumLengthForSubstringMatch &&
-                a.Contains(b, StringComparison.OrdinalIgnoreCase))
-                return true;
-
-            return false;
+            return string.Equals(left, Canonicalise(b), StringComparison.Ordinal);
         }
 
         /// <summary>Splits a free-text required-skills field on common separators.</summary>
@@ -330,13 +401,15 @@ namespace Graduation_Project.Services
                 .ToList();
         }
 
-        /// <summary>Lowercases, collapses whitespace, trims stray punctuation, de-duplicates.</summary>
+        /// <summary>
+        /// Canonicalises every tag and de-duplicates. There is one normalisation
+        /// definition in the system - <see cref="Canonicalise"/> - so a tag set and the
+        /// comparison performed on it cannot disagree.
+        /// </summary>
         public static List<string> Normalize(IEnumerable<string> tags)
         {
             return tags
-                .Where(t => !string.IsNullOrWhiteSpace(t))
-                .Select(t => Regex.Replace(t.Trim().ToLowerInvariant(), @"\s+", " "))
-                .Select(t => t.Trim('.', ',', ';', ':', '-', '_', '"', '\'', '(', ')'))
+                .Select(Canonicalise)
                 .Where(t => t.Length > 0)
                 .Distinct(StringComparer.Ordinal)
                 .ToList();

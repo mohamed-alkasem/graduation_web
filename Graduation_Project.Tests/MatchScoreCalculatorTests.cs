@@ -197,16 +197,71 @@ namespace Graduation_Project.Tests
             Assert.Equal(new[] { "healthcare" }, matched);
         }
 
+        /// <summary>
+        /// Matching is exact after normalisation. Substring containment was removed: it
+        /// credited React Native as React and ASP.NET as ASP.NET Core, awarding skill fit
+        /// for skills the candidate had not evidenced.
+        /// </summary>
         [Theory]
+        // --- equal after normalisation ---
         [InlineData("c#", "c#", true)]
         [InlineData("C#", "c#", true)]
-        [InlineData("asp.net core", "asp.net", true)]
-        [InlineData("react", "react native", true)]
+        [InlineData("  SQL Server ", "sql server", true)]
+        [InlineData("ASP.NET Core", "aspnet core", true)]
+        [InlineData("ef core in-memory", "ef core inmemory", true)]
+        [InlineData("Node.js", "nodejs", true)]
+        // --- alias map ---
+        [InlineData("js", "javascript", true)]
+        [InlineData("TS", "typescript", true)]
+        [InlineData("EF Core", "Entity Framework Core", true)]
+        [InlineData("mssql server", "SQL Server", true)]
+        [InlineData("postgres", "postgresql", true)]
+        [InlineData("k8s", "kubernetes", true)]
+        // --- distinct technologies must not match ---
+        [InlineData("react", "react native", false)]
+        [InlineData("asp.net core", "asp.net", false)]
+        [InlineData("java", "javascript", false)]
         [InlineData("c#", "java", false)]
-        [InlineData("go", "mongodb", false)]  // short tag must not match by substring
-        public void Tag_matching_is_case_insensitive_with_a_length_guard(string a, string b, bool expected)
+        [InlineData("go", "mongodb", false)]
+        [InlineData("sql", "sql server", false)]
+        [InlineData("", "c#", false)]
+        public void Tag_matching_is_exact_after_normalisation(string a, string b, bool expected)
         {
             Assert.Equal(expected, MatchScoreCalculator.TagsMatch(a, b));
+
+            // Symmetric: which side the tag came from must not change the answer.
+            Assert.Equal(expected, MatchScoreCalculator.TagsMatch(b, a));
+        }
+
+        /// <summary>
+        /// The specific regression that motivated the change: a posting that requires
+        /// React must not be satisfied by a candidate who only evidenced React Native.
+        /// </summary>
+        [Fact]
+        public void React_native_does_not_satisfy_a_react_requirement()
+        {
+            var (score, matched, missing) = MatchScoreCalculator.ComputeSkillFit(
+                MatchScoreCalculator.Normalize(new[] { "react" }),
+                MatchScoreCalculator.Normalize(new[] { "react native" }));
+
+            Assert.Equal(0m, score);
+            Assert.Empty(matched);
+            Assert.Equal(new[] { "react" }, missing);
+        }
+
+        /// <summary>
+        /// Aliases are applied on both sides, so a posting written as "EF Core" is met by
+        /// a candidate tag of "entity framework core".
+        /// </summary>
+        [Fact]
+        public void Aliases_are_applied_to_both_sides_of_the_comparison()
+        {
+            var (score, matched, _) = MatchScoreCalculator.ComputeSkillFit(
+                MatchScoreCalculator.Normalize(new[] { "EF Core", "JS" }),
+                MatchScoreCalculator.Normalize(new[] { "entity framework core", "javascript" }));
+
+            Assert.Equal(100m, score);
+            Assert.Equal(2, matched.Count);
         }
 
         [Fact]
