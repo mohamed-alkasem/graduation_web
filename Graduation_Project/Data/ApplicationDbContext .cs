@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Reflection.Emit;
 using GraduationProject.Models;
 using GraduationProject.Models.Identity;
@@ -91,7 +91,10 @@ namespace GraduationProject.Data
                 .HasOne(a => a.StudentProfile)
                 .WithMany(sp => sp.Applications)
                 .HasForeignKey(a => a.StudentProfileId)
-                .OnDelete(DeleteBehavior.Restrict);
+                // Cascade, so withdrawal removes a student's applications and their match
+                // scores with the profile. This was Restrict, which meant there was no way
+                // to delete a student who had ever applied for anything.
+                .OnDelete(DeleteBehavior.Cascade);
 
             // Opportunity -> Applications (1:M)
             builder.Entity<Application>()

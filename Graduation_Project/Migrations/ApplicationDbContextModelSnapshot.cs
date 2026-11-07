@@ -395,9 +395,6 @@ namespace Graduation_Project.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("int");
 
-                    b.Property<string>("RawAiResponse")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<decimal>("Score")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
@@ -656,7 +653,7 @@ namespace Graduation_Project.Migrations
                     b.HasOne("GraduationProject.Models.StudentProfile", "StudentProfile")
                         .WithMany("Applications")
                         .HasForeignKey("StudentProfileId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Opportunity");

@@ -1,5 +1,6 @@
-﻿using Graduation_Project.DTOs.Student;
+using Graduation_Project.DTOs.Student;
 using Graduation_Project.Services.Interfaces;
+using GraduationProject.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -11,11 +12,42 @@ namespace Graduation_Project.Controllers
     {
         private readonly IStudentService _studentService;
         private readonly IPdfService _pdfService;
+        private readonly IAccountDeletionService _accountDeletionService;
+        private readonly IAuthService _authService;
 
-        public StudentProfileController(IStudentService studentService, IPdfService pdfService)
+        public StudentProfileController(
+            IStudentService studentService,
+            IPdfService pdfService,
+            IAccountDeletionService accountDeletionService,
+            IAuthService authService)
         {
             _studentService = studentService;
             _pdfService = pdfService;
+            _accountDeletionService = accountDeletionService;
+            _authService = authService;
+        }
+
+        /// <summary>
+        /// Withdrawal. Removes the account and everything derived from it: projects, their
+        /// AI evaluations, applications and match scores, messages and notifications.
+        /// Irreversible, and scoped to the caller - the user id comes from the signed-in
+        /// principal, never from the request, so one student cannot delete another.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null) return Unauthorized();
+
+            var deleted = await _accountDeletionService.DeleteStudentAccountAsync(userId);
+            if (!deleted) return NotFound();
+
+            // Sign out afterwards: the cookie would otherwise point at a user that no
+            // longer exists.
+            await _authService.LogoutAsync();
+
+            return RedirectToAction("Index", "Home");
         }
 
         public async Task<IActionResult> Edit()

@@ -147,6 +147,7 @@ builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<ICvTextExtractorService, CvTextExtractorService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<IAccountDeletionService, AccountDeletionService>();
 builder.Services.AddScoped<JwtService>();
 
 var app = builder.Build();
