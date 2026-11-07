@@ -48,7 +48,7 @@
                         <span>@(string.IsNullOrWhiteSpace(Model.DisplayName) ? "O" : Model.DisplayName.Substring(0, 1).ToUpper())</span>
                     </div>
                     <h3 class="mb-1 text-white">@Model.DisplayName</h3>
-                    <div class="text-muted">@Model.Major</div>
+                    <div class="text-muted">@(Model.Major ?? "Anonim aday")</div>
                 </div>
 
                 @if (Model.IsIdentityHidden)
@@ -76,22 +76,22 @@
 
                     <div class="profile-info-item">
                         <span class="label">Üniversite</span>
-                        <span class="value">@Model.University</span>
+                        <span class="value">@(Model.University ?? "Gizli")</span>
                     </div>
 
                     <div class="profile-info-item">
                         <span class="label">Fakülte</span>
-                        <span class="value">@Model.Faculty</span>
+                        <span class="value">@(Model.Faculty ?? "Gizli")</span>
                     </div>
 
                     <div class="profile-info-item">
                         <span class="label">Bölüm</span>
-                        <span class="value">@Model.Major</span>
+                        <span class="value">@(Model.Major ?? "Gizli")</span>
                     </div>
 
                     <div class="profile-info-item">
                         <span class="label">Akademik Yıl</span>
-                        <span class="value">@Model.AcademicYear</span>
+                        <span class="value">@(Model.AcademicYear?.ToString() ?? "Gizli")</span>
                     </div>
                 </div>
 
@@ -198,7 +198,16 @@
                                 }
                             </div>
 
-                            <p class="project-description">@project.Description</p>
+                            @if (project.Description is not null)
+                            {
+                                <p class="project-description">@project.Description</p>
+                            }
+                            else
+                            {
+                                <p class="project-description" style="font-style:italic;">
+                                    Proje açıklaması anonim aşamada gösterilmez.
+                                </p>
+                            }
 
                             @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl) ||
                                                 !string.IsNullOrWhiteSpace(project.DemoUrl))

@@ -79,7 +79,11 @@ namespace Graduation_Project.Services
                 {
                     Id = p.Id,
                     Title = Text(p.Title) ?? string.Empty,
-                    Description = Text(p.Description) ?? string.Empty,
+
+                    // Withheld entirely while blind rather than scrubbed. The scrubber
+                    // catches known values and things shaped like contact details; it
+                    // cannot catch "my father's shop" or a turn of phrase.
+                    Description = hideIdentity ? null : p.Description,
 
                     // A repository URL names its owner as directly as a name does.
                     RepositoryUrl = hideIdentity ? null : p.RepositoryUrl,
@@ -121,11 +125,15 @@ namespace Graduation_Project.Services
                 GitHubUrl = hideIdentity ? null : student.GitHubUrl,
                 PortfolioUrl = hideIdentity ? null : student.PortfolioUrl,
 
-                University = student.University,
-                Faculty = student.Faculty,
-                Major = student.Major,
-                AcademicYear = student.AcademicYear,
-                Bio = Text(student.Bio),
+                // Institution and degree are withheld while blind. They used to be
+                // returned in full, which meant a company could identify an anonymous
+                // applicant from university + faculty + major + year in any realistically
+                // sized cohort - name-blinding without unlinkability.
+                University = hideIdentity ? null : student.University,
+                Faculty = hideIdentity ? null : student.Faculty,
+                Major = hideIdentity ? null : student.Major,
+                AcademicYear = hideIdentity ? null : student.AcademicYear,
+                Bio = hideIdentity ? null : student.Bio,
 
                 Skills = skills,
                 Projects = projects,
@@ -137,6 +145,8 @@ namespace Graduation_Project.Services
                                  && !string.IsNullOrWhiteSpace(application.CvFilePath),
 
                 ApplicationId = application?.Id,
+                OpportunityId = application?.OpportunityId,
+                Status = application?.Status,
                 MatchPercentage = application?.MatchPercentage,
                 TechnicalSkillFitScore = application?.TechnicalSkillFitScore,
                 ProjectQualityScore = application?.ProjectQualityScore,

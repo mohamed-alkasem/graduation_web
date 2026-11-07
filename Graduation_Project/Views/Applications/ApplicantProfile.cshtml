@@ -39,6 +39,8 @@
         <div class="card mb-4">
             <div class="card-header"><i class="mdi mdi-account-circle-outline me-2"></i><strong>Genel Bilgiler</strong></div>
             <div class="card-body">
+                <p class="mb-2"><strong>Aday:</strong><br /><span class="text-muted">@Model.Candidate.DisplayName</span></p>
+
                 @if (!Model.Candidate.IsIdentityHidden)
                 {
                     <p class="mb-2"><strong>Ad Soyad:</strong><br /><span class="text-muted">@Model.Candidate.FullName</span></p>
@@ -47,15 +49,25 @@
                     <hr style="border-color:#2f3138;" />
                 }
 
-                <p class="mb-2"><strong>Üniversite:</strong><br /><span class="text-muted">@Model.Candidate.University</span></p>
-                <p class="mb-2"><strong>Fakülte:</strong><br /><span class="text-muted">@Model.Candidate.Faculty</span></p>
-                <p class="mb-2"><strong>Bölüm:</strong><br /><span class="text-muted">@Model.Candidate.Major</span></p>
-                <p class="mb-2"><strong>Sınıf:</strong><br /><span class="text-muted">@Model.Candidate.AcademicYear. Sınıf</span></p>
-
-                @if (!string.IsNullOrWhiteSpace(Model.Candidate.Bio))
+                @if (Model.Candidate.IsIdentityHidden)
                 {
-                    <hr style="border-color:#2f3138;" />
-                    <p class="mb-0"><strong>Biyografi:</strong><br /><span class="text-muted">@Model.Candidate.Bio</span></p>
+                    <p class="mb-0 text-muted" style="font-size:.85rem;">
+                        Eğitim bilgileri (üniversite, fakülte, bölüm, sınıf) ve biyografi,
+                        aday kimliğini açana kadar gizlidir.
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-2"><strong>Üniversite:</strong><br /><span class="text-muted">@Model.Candidate.University</span></p>
+                    <p class="mb-2"><strong>Fakülte:</strong><br /><span class="text-muted">@Model.Candidate.Faculty</span></p>
+                    <p class="mb-2"><strong>Bölüm:</strong><br /><span class="text-muted">@Model.Candidate.Major</span></p>
+                    <p class="mb-2"><strong>Sınıf:</strong><br /><span class="text-muted">@Model.Candidate.AcademicYear. Sınıf</span></p>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Candidate.Bio))
+                    {
+                        <hr style="border-color:#2f3138;" />
+                        <p class="mb-0"><strong>Biyografi:</strong><br /><span class="text-muted">@Model.Candidate.Bio</span></p>
+                    }
                 }
             </div>
         </div>
@@ -225,7 +237,16 @@
                                     <span class="evaluation-score-ring @pScoreClass" style="width:44px; height:44px; font-size:.9rem; flex-shrink:0;">@pScore</span>
                                 }
                             </div>
-                            <p class="text-muted mb-2" style="font-size:.9rem;">@project.Description</p>
+                            @if (project.Description is not null)
+                            {
+                                <p class="text-muted mb-2" style="font-size:.9rem;">@project.Description</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-2" style="font-size:.85rem; font-style:italic;">
+                                    Proje açıklaması anonim aşamada gösterilmez.
+                                </p>
+                            }
 
                             <div class="d-flex gap-2 flex-wrap mb-2">
                                 @if (!string.IsNullOrWhiteSpace(project.RepositoryUrl))

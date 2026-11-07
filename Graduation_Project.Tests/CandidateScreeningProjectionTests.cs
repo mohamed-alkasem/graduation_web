@@ -124,20 +124,61 @@ namespace Graduation_Project.Tests
         }
 
         /// <summary>
-        /// Masking identity must not remove the screening signal the company needs.
+        /// Institution and degree are withheld while blind. They used to be returned in
+        /// full, which let a company identify an anonymous applicant from university plus
+        /// faculty plus major plus year - name-blinding without unlinkability.
         /// </summary>
         [Fact]
-        public void Blind_application_still_exposes_academic_and_project_substance()
+        public void Blind_application_withholds_institution_degree_and_free_text()
         {
             var student = TestData.BuildStudent();
             var application = TestData.BuildApplication(student, isBlind: true);
 
             var candidate = CandidateScreeningProjection.FromApplication(application, student);
 
-            Assert.Equal("Bilgisayar Muhendisligi", candidate.Major);
+            Assert.Null(candidate.University);
+            Assert.Null(candidate.Faculty);
+            Assert.Null(candidate.Major);
+            Assert.Null(candidate.AcademicYear);
+            Assert.Null(candidate.Bio);
+            Assert.All(candidate.Projects, p => Assert.Null(p.Description));
+        }
+
+        /// <summary>
+        /// Withholding identity must still leave the company something to screen on:
+        /// skills, project titles and the evaluation scores remain.
+        /// </summary>
+        [Fact]
+        public void Blind_application_still_exposes_skills_titles_and_scores()
+        {
+            var student = TestData.BuildStudent();
+            var application = TestData.BuildApplication(student, isBlind: true);
+
+            var candidate = CandidateScreeningProjection.FromApplication(application, student);
+
             Assert.Equal(2, candidate.Projects.Count);
             Assert.Contains("C#", candidate.Skills);
             Assert.Contains(candidate.Projects, p => p.EvaluationScore == 80m);
+            Assert.All(candidate.Projects, p => Assert.False(string.IsNullOrWhiteSpace(p.Title)));
+        }
+
+        /// <summary>
+        /// Once identity is revealed the withheld academic fields and free text come back:
+        /// the gate is the blind stage, not a permanent removal.
+        /// </summary>
+        [Fact]
+        public void Revealed_application_restores_institution_degree_and_free_text()
+        {
+            var student = TestData.BuildStudent();
+            var application = TestData.BuildApplication(student, isBlind: true, isRevealed: true);
+
+            var candidate = CandidateScreeningProjection.FromApplication(application, student);
+
+            Assert.Equal(TestData.University, candidate.University);
+            Assert.Equal("Bilgisayar Muhendisligi", candidate.Major);
+            Assert.Equal(3, candidate.AcademicYear);
+            Assert.False(string.IsNullOrWhiteSpace(candidate.Bio));
+            Assert.All(candidate.Projects, p => Assert.False(string.IsNullOrWhiteSpace(p.Description)));
         }
 
         /// <summary>

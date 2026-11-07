@@ -122,8 +122,8 @@ else
                                title="Bu aday size anonim başvuru yaptı; kimlik bilgileri gizlidir."></i>
                         }
                     </td>
-                    <td>@student.Major</td>
-                    <td>@student.University</td>
+                    <td>@(student.Major ?? "Gizli")</td>
+                    <td>@(student.University ?? "Gizli")</td>
                     <td>@student.Projects.Count</td>
                     <td>
                         <strong>@(evaluatedScores.Count > 0 ? evaluatedScores.Max().ToString("0.#") : "-")</strong>

@@ -11,7 +11,14 @@ namespace GraduationProject.DTOs.Screening
     {
         public int Id { get; init; }
         public string Title { get; init; } = string.Empty;
-        public string Description { get; init; } = string.Empty;
+
+        /// <summary>
+        /// Candidate-authored free text. Null while the application is in the blind
+        /// stage: a project description is written in the first person and routinely
+        /// identifies its author, and no amount of pattern-based scrubbing makes that
+        /// reliable.
+        /// </summary>
+        public string? Description { get; init; }
 
         public string? RepositoryUrl { get; init; }
         public string? DemoUrl { get; init; }
@@ -61,11 +68,16 @@ namespace GraduationProject.DTOs.Screening
         public string? GitHubUrl { get; init; }
         public string? PortfolioUrl { get; init; }
 
-        // --- academic / screening data, not masked ---
-        public string University { get; init; } = string.Empty;
-        public string Faculty { get; init; } = string.Empty;
-        public string Major { get; init; } = string.Empty;
-        public int AcademicYear { get; init; }
+        // --- institution and degree: null whenever IsIdentityHidden is true ---
+        // In a cohort of thirty these four fields together identify a candidate as
+        // effectively as a name, so blind screening cannot expose them. Skills, project
+        // titles and evaluation scores remain, which is what a company screens on.
+        public string? University { get; init; }
+        public string? Faculty { get; init; }
+        public string? Major { get; init; }
+        public int? AcademicYear { get; init; }
+
+        /// <summary>Candidate-authored free text. Null while identity is hidden.</summary>
         public string? Bio { get; init; }
 
         public IReadOnlyList<string> Skills { get; init; } = Array.Empty<string>();
@@ -78,8 +90,12 @@ namespace GraduationProject.DTOs.Screening
         /// </summary>
         public bool IsCvAccessible { get; init; }
 
-        // --- match score ---
+        // --- application metadata (not candidate identity) ---
         public int? ApplicationId { get; init; }
+        public int? OpportunityId { get; init; }
+        public GraduationProject.Models.ApplicationStatus? Status { get; init; }
+
+        // --- match score ---
         public decimal? MatchPercentage { get; init; }
         public decimal? TechnicalSkillFitScore { get; init; }
         public decimal? ProjectQualityScore { get; init; }
