@@ -25,7 +25,8 @@ Full test suite after every change: **137 passed, 0 failed** (`TESTS.md`).
 | 5 | **Withdrawal.** `AccountDeletionService` plus `POST /StudentProfile/DeleteAccount` and `DELETE /api/profile/student/account`. Migration changes `Application → StudentProfile` from `Restrict` to `Cascade`. Project deletion already existed and already cascaded to the evaluation. | `7dda1fd` |
 
 Supporting commits: `af385c4` (audit artefacts and the offline request probe carried over),
-`d5c9c70` (three fictional postings and the v2 run harness).
+`d5c9c70` (three fictional postings and the v2 run harness), `2d35847` (model-extracted
+posting tags, the v2 attempt and this documentation).
 
 ### Decisions recorded
 
