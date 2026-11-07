@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Evaluation.Runner</RootNamespace>
+    <AssemblyName>EvaluationRunner</AssemblyName>
+    <!-- Same UserSecretsId as the web project, so the key is read from the same place
+         and never written into this repository. -->
+    <UserSecretsId>graduation-project-kariyer-koprusu</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The real analysis and matching services. Nothing is reimplemented here:
+         quality comes from AiEvaluationService, tags from AiEvaluationService, and
+         every arithmetic step from MatchScoreCalculator. -->
+    <ProjectReference Include="..\..\Graduation_Project\Graduation_Project.csproj" />
+    <!-- Reused for its per-attempt telemetry recorder. -->
+    <ProjectReference Include="..\..\Graduation_Project.LiveChecks\Graduation_Project.LiveChecks.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="9.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="9.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.14" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,41 @@
+{
+  "_comment": [
+    "Three fictional job postings written by the author of this evaluation.",
+    "They name no real company and contain no personal data.",
+    "One posting per domain of the pilot study, each aligned with one of the",
+    "fixture project domains in Graduation_Project.LiveChecks/Fixtures/projects.json.",
+    "",
+    "requiredSkills is the field the matching score uses as its denominator: it is",
+    "parsed exactly as Opportunity.RequiredSkills would be, on commas and semicolons.",
+    "domain is used as the posting's domain set for domain relevance. In production",
+    "the posting's domains are extracted from the advert text by the model; here they",
+    "are declared, so that scoring every project-posting pair costs no extra model",
+    "call. This is stated in SYSTEM_SPEC.md as a deviation from the production path."
+  ],
+  "postings": [
+    {
+      "id": "J1",
+      "title": "Junior Full-Stack .NET Developer",
+      "domain": "e-commerce",
+      "requiredSkills": "C#, ASP.NET Core, Entity Framework Core, SQL Server, React",
+      "description": "Büyüyen bir e-ticaret platformunun sipariş ve stok modüllerinde çalışacak junior full-stack geliştirici arıyoruz. Backend tarafında ASP.NET Core Web API ve Entity Framework Core ile SQL Server üzerinde çalışacak, frontend tarafında React ile arayüz geliştireceksiniz.",
+      "requirements": "Bilgisayar mühendisliği veya ilgili bir bölümden mezun ya da son sınıf öğrencisi. Katmanlı mimari ve ilişkisel veritabanı tasarımı konusunda temel bilgi."
+    },
+    {
+      "id": "J2",
+      "title": "Junior Machine Learning Engineer",
+      "domain": "healthcare",
+      "requiredSkills": "Python, PyTorch, FastAPI, Docker, PostgreSQL",
+      "description": "Sağlık alanında görüntü sınıflandırma modelleri geliştiren ekibimize junior makine öğrenmesi mühendisi arıyoruz. Python ve PyTorch ile model eğitimi yapacak, geliştirdiğiniz modelleri FastAPI servisleri olarak Docker üzerinde yayına alacak ve sonuçları PostgreSQL üzerinde saklayacaksınız.",
+      "requirements": "Derin öğrenme temelleri, transfer öğrenme ve model değerlendirme metrikleri konusunda bilgi. Sağlık verisiyle çalışmaya ilgi."
+    },
+    {
+      "id": "J3",
+      "title": "Junior Mobile Developer",
+      "domain": "education",
+      "requiredSkills": "Flutter, Firebase, SQLite, Riverpod",
+      "description": "Eğitim teknolojileri alanında çalışan ekibimiz için Flutter ile mobil uygulama geliştirecek junior geliştirici arıyoruz. Firebase servisleri ile kimlik doğrulama ve veri senkronizasyonu, çevrimdışı kullanım için SQLite, durum yönetimi için Riverpod kullanılmaktadır.",
+      "requirements": "Dart ve Flutter ile en az bir bitirilmiş proje. Çevrimdışı çalışan mobil uygulama mimarisi konusunda temel bilgi."
+    }
+  ]
+}
