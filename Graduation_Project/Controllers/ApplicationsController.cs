@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Graduation_Project.DTOs.Company;
 using Graduation_Project.Services;
 using Graduation_Project.Services.Interfaces;
@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Graduation_Project.ViewModels.Applications;
 using GraduationProject.Options;
+using GraduationProject.DTOs.Screening;
+using GraduationProject.Models;
 
 namespace Graduation_Project.Controllers
 {
@@ -79,8 +81,21 @@ namespace Graduation_Project.Controllers
         public async Task<IActionResult> OpportunityApplicants(int opportunityId)
         {
             var items = await _applicationService.GetApplicationsForOpportunityAsync(opportunityId);
-            return View(items);
+            return View(Screen(items));
         }
+
+        /// <summary>
+        /// Puts the applicants list through the same projection as every other screening
+        /// surface. It previously handed raw Application entities to the view, which
+        /// masked the name by hand on a condition that ignored IsIdentityRevealed, and
+        /// rendered the stored CV path as a link for every application including blind
+        /// ones.
+        /// </summary>
+        private static List<CandidateScreeningDto> Screen(IEnumerable<Application> applications) =>
+            applications
+                .Where(a => a.StudentProfile is not null)
+                .Select(a => CandidateScreeningProjection.FromApplication(a, a.StudentProfile!))
+                .ToList();
 
         [Authorize(Roles = "Company")]
         [HttpPost]
@@ -97,7 +112,7 @@ namespace Graduation_Project.Controllers
         public async Task<IActionResult> Filter(int opportunityId, ApplicantFilterDto filter)
         {
             var result = await _applicationService.FilterApplicantsAsync(opportunityId, filter);
-            return View("OpportunityApplicants", result);
+            return View("OpportunityApplicants", Screen(result));
         }
 
         [Authorize(Roles = "Company")]

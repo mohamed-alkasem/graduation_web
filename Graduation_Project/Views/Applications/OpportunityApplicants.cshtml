@@ -1,4 +1,4 @@
-@model IEnumerable<GraduationProject.Models.Application>
+@model IEnumerable<GraduationProject.DTOs.Screening.CandidateScreeningDto>
 
 @{
     ViewData["Title"] = "Başvuranlar";
@@ -35,21 +35,28 @@ else
         <tbody>
             @foreach (var item in Model)
             {
-                var score = item.StudentProfile?.Projects?
-                .Where(p => p.ProjectEvaluation != null)
-                .Select(p => p.ProjectEvaluation!.Score)
+                var score = item.Projects
+                .Where(p => p.EvaluationScore != null)
+                .Select(p => p.EvaluationScore!.Value)
                 .DefaultIfEmpty(0)
                 .Max();
 
                 <tr>
                     <td>
-                        @if (item.IsBlindApplication)
+                        @*
+                            DisplayName comes from the projection: the real name, or the
+                            anonymous placeholder while the application is in the blind
+                            stage. The condition used to be written here by hand and
+                            tested IsBlindApplication alone, so a revealed candidate was
+                            still shown as anonymous.
+                        *@
+                        @if (item.IsIdentityHidden)
                         {
-                            <span class="text-muted">Anonim Aday</span>
+                            <span class="text-muted">@item.DisplayName</span>
                         }
                         else
                         {
-                            @item.StudentProfile?.User?.FullName
+                            @item.DisplayName
                         }
                     </td>
 
@@ -87,14 +94,31 @@ else
                     <td><strong>@score</strong></td>
 
                     <td>
-                        <a href="@item.CvFilePath" target="_blank" class="btn btn-sm btn-outline-light btn-icon-text">
-                            <i class="mdi mdi-file-pdf"></i>CV Ac
-                        </a>
+                        @*
+                            The stored path is never rendered. It used to be linked
+                            directly for every application, blind included, so the PDF -
+                            which carries the candidate's name in full - was one click
+                            away. The CV is now fetched through DownloadCv, which checks
+                            participation and blind stage, and the link only appears when
+                            the projection says the CV is accessible.
+                        *@
+                        @if (item.IsCvAccessible)
+                        {
+                            <a asp-action="DownloadCv"
+                               asp-route-applicationId="@item.ApplicationId"
+                               target="_blank" class="btn btn-sm btn-outline-light btn-icon-text">
+                                <i class="mdi mdi-file-pdf"></i>CV Ac
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="font-size:.85rem;">Gizli</span>
+                        }
                     </td>
 
                     <td>
                         <a asp-action="ApplicantProfile"
-                           asp-route-applicationId="@item.Id"
+                           asp-route-applicationId="@item.ApplicationId"
                            class="btn btn-sm btn-outline-info btn-icon-text">
                             <i class="mdi mdi-account-card-details"></i>Profili Gor
                         </a>
@@ -103,7 +127,7 @@ else
                     <td>
                         <form asp-action="UpdateStatus" method="post">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="ApplicationId" value="@item.Id" />
+                            <input type="hidden" name="ApplicationId" value="@item.ApplicationId" />
                             <input type="hidden" name="opportunityId" value="@item.OpportunityId" />
 
                             <select name="Status" class="form-select form-select-sm mb-2">
@@ -136,7 +160,7 @@ else
                             <td>
                                 <a asp-controller="Messages"
                                    asp-action="Conversation"
-                                   asp-route-applicationId="@item.Id"
+                                   asp-route-applicationId="@item.ApplicationId"
                                    class="btn btn-sm btn-outline-info">
                                     Mesajlar
                                 </a>

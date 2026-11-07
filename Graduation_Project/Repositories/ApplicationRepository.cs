@@ -1,4 +1,4 @@
-﻿using GraduationProject.Data;
+using GraduationProject.Data;
 using Graduation_Project.DTOs.Company;
 using GraduationProject.Repositories;
 using GraduationProject.Repositories.Interfaces;
@@ -75,9 +75,19 @@ namespace Graduation_Project.Repositories
 
         public async Task<Application?> GetByIdWithDetailsAsync(int applicationId)
         {
+            // Projects, their evaluations and the skill tags are included because the
+            // applicant-profile surfaces screen on exactly those. Without them the
+            // profile endpoint returned an empty skills array and no projects, so the
+            // company saw a candidate with no evidence at all.
             return await _context.Applications
                 .Include(a => a.StudentProfile)
                     .ThenInclude(s => s.User)
+                .Include(a => a.StudentProfile)
+                    .ThenInclude(s => s.Projects)
+                        .ThenInclude(p => p.ProjectEvaluation)
+                .Include(a => a.StudentProfile)
+                    .ThenInclude(s => s.StudentSkills)
+                        .ThenInclude(ss => ss.Skill)
                 .Include(a => a.Opportunity)
                     .ThenInclude(o => o.CompanyProfile)
                         .ThenInclude(c => c.User)
