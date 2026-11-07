@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -6,6 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>graduation-project-kariyer-koprusu</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The integration tests host this application in-process with
+         WebApplicationFactory<Program>, which needs the compiler-generated entry-point
+         type. Nothing else is exposed. -->
+    <InternalsVisibleTo Include="Graduation_Project.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
