@@ -63,21 +63,8 @@ namespace Graduation_Project.Services
                     $"Candidate tag extraction failed: {candidateTags.FailureReason}");
             }
 
-            var postingText = $"""
-                Title:
-                {opportunity.Title}
-
-                Description:
-                {opportunity.Description}
-
-                Required Skills:
-                {opportunity.RequiredSkills}
-
-                Requirements:
-                {opportunity.Requirements}
-                """;
-
-            var postingTags = await _aiEvaluationService.ExtractSkillsAndDomainsAsync(postingText);
+            var postingTags = await _aiEvaluationService.ExtractSkillsAndDomainsAsync(
+                BuildPostingText(opportunity));
 
             if (!postingTags.IsSuccess)
             {
@@ -114,6 +101,31 @@ namespace Graduation_Project.Services
                 candidateDomains: Normalize(candidateTags.Domains),
                 weights: _weights,
                 projectsConsidered: (student.Projects ?? new List<Project>()).Count);
+        }
+
+        /// <summary>
+        /// The posting text handed to the model for tag extraction.
+        ///
+        /// Exposed so an offline evaluation sends byte-for-byte what the running system
+        /// sends, rather than its own approximation of it.
+        /// </summary>
+        public static string BuildPostingText(Opportunity opportunity)
+        {
+            ArgumentNullException.ThrowIfNull(opportunity);
+
+            return $"""
+                Title:
+                {opportunity.Title}
+
+                Description:
+                {opportunity.Description}
+
+                Required Skills:
+                {opportunity.RequiredSkills}
+
+                Requirements:
+                {opportunity.Requirements}
+                """;
         }
 
         /// <summary>

@@ -55,6 +55,23 @@ namespace Evaluation.Runner
         public decimal? DomainRelevance { get; init; }
     }
 
+    public static class FixturePostingExtensions
+    {
+        /// <summary>
+        /// The fixture posting as the entity the production code works with, so the
+        /// posting text sent to the model is produced by the production helper.
+        /// </summary>
+        public static GraduationProject.Models.Opportunity ToOpportunity(this FixturePosting posting) =>
+            new()
+            {
+                Title = posting.Title,
+                Description = posting.Description,
+                RequiredSkills = posting.RequiredSkills,
+                Requirements = posting.Requirements,
+                Type = GraduationProject.Models.OpportunityType.InternshipShort
+            };
+    }
+
     public static class FixtureLoader
     {
         /// <summary>

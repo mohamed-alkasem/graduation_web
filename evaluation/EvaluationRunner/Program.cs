@@ -65,12 +65,15 @@ Console.WriteLine($"  Weights           : skill={weightsSection["TechnicalSkillF
                   $"domain={weightsSection["DomainRelevance"]}");
 Console.WriteLine();
 
-var logicalCalls = projects.Count * runsPerProject * 2;
+var projectCalls = projects.Count * runsPerProject * 2;
+var postingCalls = postings.Count;
+var logicalCalls = projectCalls + postingCalls;
 
-Console.WriteLine($"Model calls planned : {logicalCalls} " +
-                  $"({projects.Count} projects x {runsPerProject} runs x 2 calls)");
+Console.WriteLine($"Model calls planned : {logicalCalls} = {projectCalls} " +
+                  $"({projects.Count} projects x {runsPerProject} runs x 2 calls) + " +
+                  $"{postingCalls} (one tag extraction per posting)");
 Console.WriteLine($"Pair scores planned : {projects.Count * postings.Count * runsPerProject} " +
-                  $"rows, computed locally with 0 model calls");
+                  $"rows, computed locally with 0 further model calls");
 Console.WriteLine();
 
 if (dryRun)
@@ -108,6 +111,41 @@ var sp = scope.ServiceProvider;
 var ai = sp.GetRequiredService<IAiEvaluationService>();
 var weights = sp.GetRequiredService<IOptions<MatchWeightsOptions>>().Value;
 weights.Validate();
+
+// ---------------------------------------------------------------------
+// Posting tags, once per posting.
+//
+// Production derives a posting's domains from the advert text through the model
+// (MatchScoreCalculator.CalculateAsync), so the evaluation does the same rather
+// than substituting the declared domain. The text is built by the production
+// helper, so what is sent here is byte-for-byte what the running system sends.
+//
+// The posting's extracted SKILLS are recorded but deliberately not used for skill
+// fit: the required-skill set is the employer's RequiredSkills field exactly.
+// ---------------------------------------------------------------------
+Console.WriteLine("=== Posting tag extraction ===");
+
+var postingTags = new Dictionary<string, SkillTagExtractionResultDto>(StringComparer.Ordinal);
+
+foreach (var posting in postings)
+{
+    var opportunity = posting.ToOpportunity();
+
+    observer.StartSegment();
+    var tags = await ai.ExtractSkillsAndDomainsAsync(
+        MatchScoreCalculator.BuildPostingText(opportunity));
+
+    postingTags[posting.Id] = tags;
+
+    Console.WriteLine(
+        $"{posting.Id,-3} [{posting.Domain,-11}] status={tags.Status} " +
+        $"attempts={observer.SegmentAttemptCount} ({observer.SegmentElapsedMs} ms)");
+    Console.WriteLine($"     declared required skills : {posting.RequiredSkills}");
+    Console.WriteLine($"     model-extracted skills   : {string.Join("; ", tags.Skills)}");
+    Console.WriteLine($"     model-extracted domains  : {string.Join("; ", tags.Domains)}");
+}
+
+Console.WriteLine();
 
 var runRows = new List<RunRow>();
 var scoreRows = new List<ScoreRow>();
@@ -167,7 +205,9 @@ foreach (var project in projects)
         // --- score this run against every posting, with no further model calls ---
         foreach (var posting in postings)
         {
-            if (!quality.IsSuccess || !tags.IsSuccess)
+            var posting_tags = postingTags[posting.Id];
+
+            if (!quality.IsSuccess || !tags.IsSuccess || !posting_tags.IsSuccess)
             {
                 // The run is still reported; the numeric columns stay empty rather
                 // than carrying a zero that would read as a genuine score.
@@ -186,7 +226,7 @@ foreach (var project in projects)
                     MatchScoreCalculator.ParseDelimitedSkills(posting.RequiredSkills)),
                 evidencedSkills: MatchScoreCalculator.Normalize(tags.Skills),
                 evaluatedProjectScores: new[] { quality.Score },
-                postingDomains: MatchScoreCalculator.Normalize(new[] { posting.Domain }),
+                postingDomains: MatchScoreCalculator.Normalize(posting_tags.Domains),
                 candidateDomains: MatchScoreCalculator.Normalize(tags.Domains),
                 weights: weights,
                 projectsConsidered: 1);
