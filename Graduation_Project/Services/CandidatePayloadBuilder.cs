@@ -37,18 +37,27 @@ namespace Graduation_Project.Services
                         IdentityTextScrubber.Scrub(p.Description, identifiersForText))))
                 .ToList();
 
-            var skillTags = (student.StudentSkills ?? new List<StudentSkill>())
+            return new CandidateModelPayload
+            {
+                Projects = projects
+            };
+        }
+
+        /// <summary>
+        /// The skill tags the student declared on their profile. These are claims, not
+        /// evidence: they are not sent to the model and do not count towards skill fit.
+        /// They are reported to the employer separately, as declared but not evidenced.
+        /// </summary>
+        public static List<string> DeclaredSkills(StudentProfile student)
+        {
+            ArgumentNullException.ThrowIfNull(student);
+
+            return (student.StudentSkills ?? new List<StudentSkill>())
                 .Select(ss => ss.Skill?.Name)
                 .Where(n => !string.IsNullOrWhiteSpace(n))
                 .Select(n => n!.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
-
-            return new CandidateModelPayload
-            {
-                Projects = projects,
-                SkillTags = skillTags
-            };
         }
     }
 }

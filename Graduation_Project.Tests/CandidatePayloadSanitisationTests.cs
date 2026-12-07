@@ -55,7 +55,7 @@ namespace Graduation_Project.Tests
         /// depends on has to survive, or the matching would be measuring nothing.
         /// </summary>
         [Fact]
-        public void Payload_retains_titles_technologies_and_skill_tags()
+        public void Payload_retains_titles_and_technologies()
         {
             var student = TestData.BuildStudent();
 
@@ -65,7 +65,22 @@ namespace Graduation_Project.Tests
             Assert.Contains("ASP.NET Core", promptText, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("SQL Server", promptText, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("Flutter", promptText, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("C#", promptText, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Declared profile tags are claims, not evidence, so they are not sent for tag
+        /// extraction: otherwise the model could return them as if found in the projects.
+        /// The test student declares C#, which none of their project texts mentions.
+        /// </summary>
+        [Fact]
+        public void Declared_skill_tags_are_not_sent_to_the_model()
+        {
+            var student = TestData.BuildStudent();
+
+            var promptText = CandidatePayloadBuilder.Build(student).ToPromptText();
+
+            Assert.DoesNotContain("C#", promptText, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("C#", CandidatePayloadBuilder.DeclaredSkills(student));
         }
 
         /// <summary>
@@ -93,7 +108,8 @@ namespace Graduation_Project.Tests
             var promptText = CandidatePayloadBuilder.Build(student).ToPromptText();
 
             Assert.Contains("no projects", promptText, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("none declared", promptText, StringComparison.OrdinalIgnoreCase);
+            // Declared skill tags are no longer part of the payload at all.
+            Assert.DoesNotContain("Skill Tags", promptText, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

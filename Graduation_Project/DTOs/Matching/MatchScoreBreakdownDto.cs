@@ -62,6 +62,28 @@ namespace GraduationProject.DTOs.Matching
         public IReadOnlyList<string> MissingSkills { get; init; } = Array.Empty<string>();
         public IReadOnlyList<string> MatchedDomains { get; init; } = Array.Empty<string>();
 
+        /// <summary>
+        /// Required skills the candidate declared on their profile but that the model did
+        /// not find in any project text. They do not count towards skill fit; they are
+        /// listed so the employer can see the claim and the absence of evidence together.
+        /// </summary>
+        public IReadOnlyList<string> DeclaredNotEvidencedSkills { get; init; } = Array.Empty<string>();
+
+        /// <summary>
+        /// Names of the components that could not be measured (for example a posting with
+        /// no required skills). Such a component scores 0 and the weights are not
+        /// renormalised, so the employer is told which components are missing.
+        /// </summary>
+        public IReadOnlyList<string> UnmeasurableComponents =>
+            Components.Where(c => !c.IsMeasurable).Select(c => c.Name).ToList();
+
+        /// <summary>
+        /// True when this calculation extracted the posting's tags afresh (first
+        /// application to this version of the posting) rather than reusing the stored
+        /// ones. The caller persists the posting when this is set.
+        /// </summary>
+        public bool PostingTagsRefreshed { get; set; }
+
         public int ProjectsConsidered { get; init; }
         public int EvaluatedProjectsConsidered { get; init; }
 

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using GraduationProject.DTOs.AI;
 using GraduationProject.DTOs.Matching;
@@ -63,8 +65,9 @@ namespace Graduation_Project.Services
                     $"Candidate tag extraction failed: {candidateTags.FailureReason}");
             }
 
-            var postingTags = await _aiEvaluationService.ExtractSkillsAndDomainsAsync(
-                BuildPostingText(opportunity));
+            // Posting tags are extracted once per version of the posting and stored on it,
+            // so every applicant to the same posting is scored against the same tags.
+            var (postingTags, postingTagsRefreshed) = await GetPostingTagsAsync(opportunity);
 
             if (!postingTags.IsSuccess)
             {
@@ -83,9 +86,13 @@ namespace Graduation_Project.Services
             // advert. The denominator is now exactly what the employer typed.
             var requiredSkills = Normalize(ParseDelimitedSkills(opportunity.RequiredSkills));
 
-            // Evidenced skills are the candidate's own two sources: skills the model found
-            // in their project text, and the skill tags they declared on their profile.
-            var evidencedSkills = Normalize(candidateTags.Skills.Concat(payload.SkillTags));
+            // Evidenced skills are the skills the model found in the candidate's project
+            // text, and nothing else. Declared profile tags used to be unioned in, which let
+            // a typed claim raise the skill-fit component (45% of the score) without any
+            // supporting project. They are now kept apart and reported as declared but not
+            // evidenced.
+            var evidencedSkills = Normalize(candidateTags.Skills);
+            var declaredSkills = Normalize(CandidatePayloadBuilder.DeclaredSkills(student));
 
             var evaluatedScores = (student.Projects ?? new List<Project>())
                 .Where(p => p.EvaluationStatus == ProjectEvaluationStatus.Evaluated
@@ -93,15 +100,70 @@ namespace Graduation_Project.Services
                 .Select(p => p.ProjectEvaluation!.Score)
                 .ToList();
 
-            return Score(
+            var breakdown = Score(
                 requiredSkills: requiredSkills,
                 evidencedSkills: evidencedSkills,
                 evaluatedProjectScores: evaluatedScores,
                 postingDomains: Normalize(postingTags.Domains),
                 candidateDomains: Normalize(candidateTags.Domains),
                 weights: _weights,
-                projectsConsidered: (student.Projects ?? new List<Project>()).Count);
+                projectsConsidered: (student.Projects ?? new List<Project>()).Count,
+                declaredSkills: declaredSkills);
+
+            breakdown.PostingTagsRefreshed = postingTagsRefreshed;
+            return breakdown;
         }
+
+        /// <summary>
+        /// Returns the posting's tags, extracting them only when the stored ones were
+        /// produced from a different version of the posting text (or never produced).
+        /// On a fresh extraction the tags and the text hash are written onto the entity;
+        /// the caller saves it.
+        /// </summary>
+        private async Task<(SkillTagExtractionResultDto Tags, bool Refreshed)> GetPostingTagsAsync(
+            Opportunity opportunity)
+        {
+            var postingText = BuildPostingText(opportunity);
+            var hash = PostingTextHash(postingText);
+
+            if (string.Equals(opportunity.TagSourceHash, hash, StringComparison.Ordinal)
+                && opportunity.ExtractedSkillTags is not null
+                && opportunity.ExtractedDomainTags is not null)
+            {
+                return (new SkillTagExtractionResultDto
+                {
+                    Status = AiEvaluationStatus.Success,
+                    Skills = SplitStoredTags(opportunity.ExtractedSkillTags),
+                    Domains = SplitStoredTags(opportunity.ExtractedDomainTags)
+                }, false);
+            }
+
+            var extracted = await _aiEvaluationService.ExtractSkillsAndDomainsAsync(postingText);
+
+            if (!extracted.IsSuccess)
+                return (extracted, false);
+
+            opportunity.ExtractedSkillTags = JoinStoredTags(extracted.Skills);
+            opportunity.ExtractedDomainTags = JoinStoredTags(extracted.Domains);
+            opportunity.TagSourceHash = hash;
+            opportunity.TagsExtractedAt = DateTime.UtcNow;
+
+            return (extracted, true);
+        }
+
+        /// <summary>SHA-256 of the posting text, as upper-case hex: the posting's version key.</summary>
+        public static string PostingTextHash(string postingText)
+        {
+            ArgumentNullException.ThrowIfNull(postingText);
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(postingText)));
+        }
+
+        private static string JoinStoredTags(IEnumerable<string> tags) =>
+            string.Join("\n", tags);
+
+        private static List<string> SplitStoredTags(string stored) =>
+            stored.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
 
         /// <summary>
         /// The posting text handed to the model for tag extraction.
@@ -144,9 +206,11 @@ namespace Graduation_Project.Services
             IReadOnlyCollection<string> postingDomains,
             IReadOnlyCollection<string> candidateDomains,
             MatchWeightsOptions weights,
-            int projectsConsidered = 0)
+            int projectsConsidered = 0,
+            IReadOnlyCollection<string>? declaredSkills = null)
         {
             var (skillFit, matched, missing) = ComputeSkillFit(requiredSkills, evidencedSkills);
+            var declaredNotEvidenced = DeclaredNotEvidenced(missing, declaredSkills ?? Array.Empty<string>());
             var projectQuality = ComputeProjectQuality(evaluatedProjectScores);
             var (domainRelevance, matchedDomains) =
                 ComputeDomainRelevance(postingDomains, candidateDomains);
@@ -162,7 +226,24 @@ namespace Graduation_Project.Services
                 requiredSkillCount: requiredSkills.Count,
                 requiredDomainCount: postingDomains.Count,
                 projectsConsidered: projectsConsidered,
-                evaluatedProjectsConsidered: evaluatedProjectScores.Count);
+                evaluatedProjectsConsidered: evaluatedProjectScores.Count,
+                declaredNotEvidencedSkills: declaredNotEvidenced);
+        }
+
+        /// <summary>
+        /// The required skills that are missing from the evidenced set but appear among
+        /// the candidate's declared profile tags. Reported, never scored.
+        /// </summary>
+        public static List<string> DeclaredNotEvidenced(
+            IReadOnlyCollection<string> missingRequiredSkills,
+            IReadOnlyCollection<string> declaredSkills)
+        {
+            var declared = new HashSet<string>(
+                declaredSkills.Select(Canonicalise), StringComparer.Ordinal);
+
+            return missingRequiredSkills
+                .Where(skill => declared.Contains(Canonicalise(skill)))
+                .ToList();
         }
 
         // -----------------------------------------------------------------
@@ -193,13 +274,15 @@ namespace Graduation_Project.Services
             int requiredSkillCount = 0,
             int requiredDomainCount = 0,
             int projectsConsidered = 0,
-            int evaluatedProjectsConsidered = 0)
+            int evaluatedProjectsConsidered = 0,
+            IReadOnlyList<string>? declaredNotEvidencedSkills = null)
         {
             ArgumentNullException.ThrowIfNull(weights);
 
             matchedSkills ??= Array.Empty<string>();
             missingSkills ??= Array.Empty<string>();
             matchedDomains ??= Array.Empty<string>();
+            declaredNotEvidencedSkills ??= Array.Empty<string>();
 
             var skillComponent = MakeComponent(
                 TechnicalSkillFitComponent,
@@ -240,10 +323,11 @@ namespace Graduation_Project.Services
                 Components = components,
                 WeightedTotal = Clamp(total),
                 Status = AiEvaluationStatus.Success,
-                Summary = BuildSummary(total, components),
+                Summary = BuildSummary(total, components, declaredNotEvidencedSkills),
                 MatchedSkills = matchedSkills,
                 MissingSkills = missingSkills,
                 MatchedDomains = matchedDomains,
+                DeclaredNotEvidencedSkills = declaredNotEvidencedSkills,
                 ProjectsConsidered = projectsConsidered,
                 EvaluatedProjectsConsidered = evaluatedProjectsConsidered
             };
@@ -427,7 +511,10 @@ namespace Graduation_Project.Services
                 .ToList();
         }
 
-        private static string BuildSummary(decimal total, IReadOnlyList<MatchComponentDto> components)
+        private static string BuildSummary(
+            decimal total,
+            IReadOnlyList<MatchComponentDto> components,
+            IReadOnlyList<string> declaredNotEvidencedSkills)
         {
             var band = total switch
             {
@@ -440,7 +527,25 @@ namespace Graduation_Project.Services
             var parts = components.Select(c =>
                 $"{c.DisplayName}: {c.Score:0.#}/100 (ağırlık %{c.Weight * 100:0.#})");
 
-            return $"{band} — toplam %{total:0.##}. " + string.Join(", ", parts) + ".";
+            var summary = $"{band} — toplam %{total:0.##}. " + string.Join(", ", parts) + ".";
+
+            // A component that cannot be measured scores 0 and the weights are not
+            // renormalised, which lowers the total and the band. Say so in the text the
+            // employer reads, rather than letting a lower label look like a weaker match.
+            var unmeasurable = components.Where(c => !c.IsMeasurable).Select(c => c.DisplayName).ToList();
+            if (unmeasurable.Count > 0)
+            {
+                summary += $" Not: {string.Join(", ", unmeasurable)} ölçülemedi; skor üç bileşenden " +
+                           "azıyla hesaplandı ve ağırlıklar yeniden dağıtılmadı.";
+            }
+
+            if (declaredNotEvidencedSkills.Count > 0)
+            {
+                summary += " Profilde beyan edilen ancak projelerde kanıtlanmayan gerekli beceriler: " +
+                           $"{string.Join(", ", declaredNotEvidencedSkills)} (beceri uyumuna dahil edilmedi).";
+            }
+
+            return summary;
         }
 
         private static MatchScoreBreakdownDto Failed(AiEvaluationStatus status, string reason) =>

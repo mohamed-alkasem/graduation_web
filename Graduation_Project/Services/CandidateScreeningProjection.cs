@@ -152,7 +152,11 @@ namespace Graduation_Project.Services
                 ProjectQualityScore = application?.ProjectQualityScore,
                 DomainRelevanceScore = application?.DomainRelevanceScore,
                 MatchStatus = application?.MatchStatus,
-                MatchSummary = application?.MatchSummary
+                MatchSummary = application?.MatchSummary,
+                UnmeasurableComponents = string.IsNullOrWhiteSpace(application?.UnmeasurableComponents)
+                    ? Array.Empty<string>()
+                    : application!.UnmeasurableComponents!
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             };
         }
     }

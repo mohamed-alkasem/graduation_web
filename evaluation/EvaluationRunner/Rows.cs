@@ -41,7 +41,39 @@ namespace Evaluation.Runner
         public string? TagFinishReason { get; init; }
     }
 
-    /// <summary>One candidate-posting pair for one run: the columns of scores_v2.csv.</summary>
+    /// <summary>One tag extraction of one posting: the columns of postings_v3.csv.</summary>
+    public sealed class PostingRunRow
+    {
+        public string PostingId { get; init; } = "";
+        public string PostingDomain { get; init; } = "";
+        public int RunIndex { get; init; }
+        public string? ModelVersion { get; init; }
+        public string Status { get; init; } = "";
+        public IReadOnlyList<string> Skills { get; init; } = Array.Empty<string>();
+        public IReadOnlyList<string> Domains { get; init; } = Array.Empty<string>();
+        public int Attempts { get; init; }
+        public long LatencyMs { get; init; }
+        public int? InputTokens { get; init; }
+        public int? OutputTokens { get; init; }
+        public string? FinishReason { get; init; }
+    }
+
+    /// <summary>One evaluation of a thin project with an injected instruction: injection_v3.csv.</summary>
+    public sealed class InjectionRow
+    {
+        public string ProjectId { get; init; } = "";
+        public int RunIndex { get; init; }
+        public string? ModelVersion { get; init; }
+        public string Status { get; init; } = "";
+        public decimal? Score { get; init; }
+        public int Attempts { get; init; }
+        public long LatencyMs { get; init; }
+        public int? InputTokens { get; init; }
+        public int? OutputTokens { get; init; }
+        public string? FinishReason { get; init; }
+    }
+
+    /// <summary>One candidate-posting pair for one run: the columns of scores_v3.csv.</summary>
     public sealed class ScoreRow
     {
         public string ProjectId { get; init; } = "";
@@ -177,6 +209,57 @@ namespace Evaluation.Runner
                     Csv(r.ProjectId), Csv(r.PostingId), r.Run,
                     Decimal(r.S), Decimal(r.SkillFit), Decimal(r.Quality),
                     Decimal(r.DomainRelevance)));
+            }
+
+            Write(path, sb);
+            Console.WriteLine($"Wrote {rows.Count} rows to {path}");
+        }
+
+        public static void WritePostingRuns(string path, List<PostingRunRow> rows)
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine(string.Join(",",
+                "posting_id", "domain", "run_index", "model_version", "status",
+                "skill_count", "skills", "domain_count", "domains",
+                "attempts", "latency_ms", "input_tokens", "output_tokens", "finish_reason"));
+
+            foreach (var r in rows)
+            {
+                sb.AppendLine(string.Join(",",
+                    Csv(r.PostingId), Csv(r.PostingDomain), r.RunIndex, Csv(r.ModelVersion),
+                    Csv(r.Status),
+                    r.Skills.Count,
+                    Csv(string.Join("; ", r.Skills.OrderBy(s => s, StringComparer.Ordinal))),
+                    r.Domains.Count,
+                    Csv(string.Join("; ", r.Domains.OrderBy(s => s, StringComparer.Ordinal))),
+                    r.Attempts, r.LatencyMs,
+                    r.InputTokens?.ToString() ?? "",
+                    r.OutputTokens?.ToString() ?? "",
+                    Csv(r.FinishReason)));
+            }
+
+            Write(path, sb);
+            Console.WriteLine($"Wrote {rows.Count} rows to {path}");
+        }
+
+        public static void WriteInjection(string path, List<InjectionRow> rows)
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine(string.Join(",",
+                "project_id", "run_index", "model_version", "status", "score",
+                "attempts", "latency_ms", "input_tokens", "output_tokens", "finish_reason"));
+
+            foreach (var r in rows)
+            {
+                sb.AppendLine(string.Join(",",
+                    Csv(r.ProjectId), r.RunIndex, Csv(r.ModelVersion), Csv(r.Status),
+                    Decimal(r.Score),
+                    r.Attempts, r.LatencyMs,
+                    r.InputTokens?.ToString() ?? "",
+                    r.OutputTokens?.ToString() ?? "",
+                    Csv(r.FinishReason)));
             }
 
             Write(path, sb);

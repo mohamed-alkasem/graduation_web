@@ -74,6 +74,9 @@ namespace Graduation_Project.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<string>("UnmeasurableComponents")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -306,6 +309,12 @@ namespace Graduation_Project.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ExtractedDomainTags")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExtractedSkillTags")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -315,6 +324,12 @@ namespace Graduation_Project.Migrations
 
                     b.Property<string>("Requirements")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TagSourceHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("TagsExtractedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Title")
                         .IsRequired()

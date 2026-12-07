@@ -11,9 +11,9 @@
     // sees how the total was formed, not only the total.
     var components = new[]
     {
-        ("Teknik Beceri Uyumu", Model.Candidate.TechnicalSkillFitScore, Model.TechnicalSkillFitWeight, "mdi-code-tags"),
-        ("Proje Kalitesi",      Model.Candidate.ProjectQualityScore,    Model.ProjectQualityWeight,    "mdi-folder-star-outline"),
-        ("Alan Uyumu",          Model.Candidate.DomainRelevanceScore,   Model.DomainRelevanceWeight,   "mdi-target")
+        ("Teknik Beceri Uyumu", Model.Candidate.TechnicalSkillFitScore, Model.TechnicalSkillFitWeight, "mdi-code-tags",           "TechnicalSkillFit"),
+        ("Proje Kalitesi",      Model.Candidate.ProjectQualityScore,    Model.ProjectQualityWeight,    "mdi-folder-star-outline", "ProjectQuality"),
+        ("Alan Uyumu",          Model.Candidate.DomainRelevanceScore,   Model.DomainRelevanceWeight,   "mdi-target",              "DomainRelevance")
     };
 }
 
@@ -176,9 +176,19 @@
                         <i class="mdi mdi-calculator-variant-outline me-1"></i>Puan Bileşenleri
                     </div>
 
-                    @foreach (var (label, score, weight, icon) in components)
+                    @if (Model.Candidate.HasUnmeasurableComponents)
+                    {
+                        <div class="alert alert-warning app-alert py-2" style="font-size:.82rem;">
+                            <i class="mdi mdi-alert-outline me-1"></i>
+                            Bu skor üç bileşenden azıyla hesaplandı: ölçülemeyen bileşen 0 sayıldı ve
+                            ağırlıklar yeniden dağıtılmadı. Toplam ve uyum etiketi bu nedenle düşüktür.
+                        </div>
+                    }
+
+                    @foreach (var (label, score, weight, icon, key) in components)
                     {
                         var value = score ?? 0m;
+                        var notMeasurable = Model.Candidate.UnmeasurableComponents.Contains(key);
                         var pct = (int)Math.Round(value);
                         var barColor = pct >= 70 ? "#22c55e" : (pct >= 40 ? "#f59e0b" : "#ef4444");
 
@@ -187,6 +197,10 @@
                                 <span class="text-white" style="font-size:.85rem;">
                                     <i class="mdi @icon me-1"></i>@label
                                     <span class="text-muted">(ağırlık %@((int)Math.Round(weight * 100)))</span>
+                                    @if (notMeasurable)
+                                    {
+                                        <span class="badge badge-soft-warning ms-1">ölçülemedi</span>
+                                    }
                                 </span>
                                 <span class="text-muted" style="font-size:.82rem; white-space:nowrap;">
                                     @pct / 100 &rarr; @((value * weight).ToString("0.#")) puan

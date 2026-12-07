@@ -67,6 +67,13 @@ else
                                   title="Teknik: @(item.TechnicalSkillFitScore?.ToString("0.#") ?? "-") / Proje: @(item.ProjectQualityScore?.ToString("0.#") ?? "-") / Alan: @(item.DomainRelevanceScore?.ToString("0.#") ?? "-")">
                                 @item.MatchPercentage!.Value.ToString("0.#")%
                             </span>
+                            @if (item.HasUnmeasurableComponents)
+                            {
+                                <span class="badge badge-soft-warning ms-1"
+                                      title="Skor üç bileşenden azıyla hesaplandı; ölçülemeyen bileşen 0 sayıldı.">
+                                    eksik bileşen
+                                </span>
+                            }
                         }
                         else
                         {

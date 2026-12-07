@@ -96,6 +96,7 @@ namespace Graduation_Project.Controllers.Api
                     projectQualityScore = a.ProjectQualityScore,
                     domainRelevanceScore = a.DomainRelevanceScore,
                     matchSummary = a.MatchSummary,
+                    unmeasurableComponents = candidate?.UnmeasurableComponents ?? Array.Empty<string>(),
                     topProjectScore = topScore,
                     isCvAccessible = candidate?.IsCvAccessible ?? false,
                     cvUrl = (candidate?.IsCvAccessible ?? false)
@@ -133,6 +134,7 @@ namespace Graduation_Project.Controllers.Api
                 projectQualityScore = candidate.ProjectQualityScore,
                 domainRelevanceScore = candidate.DomainRelevanceScore,
                 matchSummary = candidate.MatchSummary,
+                unmeasurableComponents = candidate.UnmeasurableComponents,
 
                 // The stored path is never exposed; the CV is fetched through an
                 // authorised action, and only when identity is not hidden.

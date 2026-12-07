@@ -103,6 +103,15 @@ namespace GraduationProject.DTOs.Screening
         public AiEvaluationStatus? MatchStatus { get; init; }
         public string? MatchSummary { get; init; }
 
+        /// <summary>
+        /// Components that could not be measured for this application. Each scores 0 and
+        /// the weights are not renormalised, so the views flag the score as computed from
+        /// fewer than three components.
+        /// </summary>
+        public IReadOnlyList<string> UnmeasurableComponents { get; init; } = Array.Empty<string>();
+
+        public bool HasUnmeasurableComponents => UnmeasurableComponents.Count > 0;
+
         public bool IsMatchEvaluated =>
             MatchStatus == AiEvaluationStatus.Success && MatchPercentage.HasValue;
     }

@@ -10,7 +10,7 @@ namespace GraduationProject.DTOs.Matching
     /// <summary>
     /// The ONLY candidate-derived structure that is allowed to reach Azure OpenAI.
     ///
-    /// It carries project titles, project descriptions and skill tags, and nothing else.
+    /// It carries project titles and project descriptions, and nothing else.
     /// There is deliberately no property for full name, e-mail, phone, date of birth,
     /// gender, nationality, photo, institution name, or any profile / repository URL --
     /// those fields cannot be represented here, so they cannot be sent by accident.
@@ -22,11 +22,11 @@ namespace GraduationProject.DTOs.Matching
     {
         public IReadOnlyList<SanitisedProject> Projects { get; init; } = Array.Empty<SanitisedProject>();
 
-        /// <summary>
-        /// Declared skill tags. In this schema the technology stack is not a separate
-        /// column; it is expressed through these tags and through the project description.
-        /// </summary>
-        public IReadOnlyList<string> SkillTags { get; init; } = Array.Empty<string>();
+        // Declared skill tags are deliberately NOT part of this payload. They used to be
+        // sent here, so the model could echo them back as "extracted" skills, and they
+        // were also unioned into the evidenced set directly. A tag a student types on
+        // their profile is a claim, not evidence: the skill-fit component now counts only
+        // skills the model finds in project text (see MatchScoreCalculator).
 
         /// <summary>
         /// Renders the payload as the text sent to the model. Only the fields above
@@ -35,10 +35,6 @@ namespace GraduationProject.DTOs.Matching
         public string ToPromptText()
         {
             var sb = new StringBuilder();
-
-            sb.AppendLine("Skill Tags:");
-            sb.AppendLine(SkillTags.Count > 0 ? string.Join(", ", SkillTags) : "(none declared)");
-            sb.AppendLine();
 
             sb.AppendLine("Projects:");
 

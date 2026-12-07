@@ -34,6 +34,14 @@ namespace GraduationProject.Models
 
         public string? MatchSummary { get; set; }
 
+        /// <summary>
+        /// Comma-separated names of the match components that could not be measured for
+        /// this application (for example "TechnicalSkillFit" for a posting without
+        /// required skills). Null or empty when all three were measured. Stored so the
+        /// employer's views can flag a score computed from fewer than three components.
+        /// </summary>
+        public string? UnmeasurableComponents { get; set; }
+
         /// <summary>True only when a real score was computed.</summary>
         public bool IsMatchEvaluated =>
             MatchStatus == AiEvaluationStatus.Success && MatchPercentage.HasValue;

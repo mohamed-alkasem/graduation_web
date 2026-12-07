@@ -1,0 +1,16 @@
+﻿posting_id,domain,run_index,model_version,status,skill_count,skills,domain_count,domains,attempts,latency_ms,input_tokens,output_tokens,finish_reason
+J1,e-commerce,1,gpt-4o-2024-11-20,Success,5,asp.net core; c#; entity framework core; react; sql server,1,e-commerce,1,1213,344,34,Stop
+J1,e-commerce,2,gpt-4o-2024-11-20,Success,5,asp.net core; c#; entity framework core; react; sql server,1,e-commerce,1,424,344,34,Stop
+J1,e-commerce,3,gpt-4o-2024-11-20,Success,5,asp.net core; c#; entity framework core; react; sql server,1,e-commerce,1,451,344,34,Stop
+J1,e-commerce,4,gpt-4o-2024-11-20,Success,5,asp.net core; c#; entity framework core; react; sql server,1,e-commerce,1,469,344,34,Stop
+J1,e-commerce,5,gpt-4o-2024-11-20,Success,5,asp.net core; c#; entity framework core; react; sql server,1,e-commerce,1,488,344,34,Stop
+J2,healthcare,1,gpt-4o-2024-11-20,Success,5,docker; fastapi; postgresql; python; pytorch,1,healthcare,1,391,336,32,Stop
+J2,healthcare,2,gpt-4o-2024-11-20,Success,5,docker; fastapi; postgresql; python; pytorch,1,healthcare,1,528,336,32,Stop
+J2,healthcare,3,gpt-4o-2024-11-20,Success,5,docker; fastapi; postgresql; python; pytorch,1,healthcare,1,444,336,32,Stop
+J2,healthcare,4,gpt-4o-2024-11-20,Success,5,docker; fastapi; postgresql; python; pytorch,1,healthcare,1,474,336,32,Stop
+J2,healthcare,5,gpt-4o-2024-11-20,Success,5,docker; fastapi; postgresql; python; pytorch,1,healthcare,1,500,336,32,Stop
+J3,education,1,gpt-4o-2024-11-20,Success,5,dart; firebase; flutter; riverpod; sqlite,1,education,1,494,321,29,Stop
+J3,education,2,gpt-4o-2024-11-20,Success,5,dart; firebase; flutter; riverpod; sqlite,1,education,1,591,321,29,Stop
+J3,education,3,gpt-4o-2024-11-20,Success,5,dart; firebase; flutter; riverpod; sqlite,1,education,1,501,321,29,Stop
+J3,education,4,gpt-4o-2024-11-20,Success,5,dart; firebase; flutter; riverpod; sqlite,1,education,1,673,321,29,Stop
+J3,education,5,gpt-4o-2024-11-20,Success,5,dart; firebase; flutter; riverpod; sqlite,1,education,1,516,321,29,Stop

@@ -64,6 +64,11 @@ namespace Graduation_Project.Services
             // primary protection.
             var breakdown = await _matchScoreCalculator.CalculateAsync(student, opportunity);
 
+            // The first application to a version of the posting stores its extracted tags
+            // on the posting, so later applicants are scored against the same tags.
+            if (breakdown.PostingTagsRefreshed)
+                _opportunityRepository.Update(opportunity);
+
             application.MatchStatus = breakdown.Status;
 
             if (breakdown.IsSuccess)
@@ -76,6 +81,9 @@ namespace Graduation_Project.Services
                 application.DomainRelevanceScore =
                     breakdown[MatchScoreCalculator.DomainRelevanceComponent]?.Score;
                 application.MatchSummary = breakdown.Summary;
+                application.UnmeasurableComponents = breakdown.UnmeasurableComponents.Count > 0
+                    ? string.Join(",", breakdown.UnmeasurableComponents)
+                    : null;
             }
             else
             {
