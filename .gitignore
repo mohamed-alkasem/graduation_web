@@ -497,3 +497,6 @@ appsettings.*.Local.json
 # data; they are runtime artifacts and must never be committed.
 wwwroot/uploads/
 **/wwwroot/uploads/
+
+# local archives
+*.zip

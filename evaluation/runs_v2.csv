@@ -1,51 +1,51 @@
 ﻿project_id,domain,run_index,model_version,quality_status,quality_score,quality_attempts,quality_latency_ms,quality_input_tokens,quality_output_tokens,quality_finish_reason,tag_status,skill_count,skills,domain_count,domains,tag_attempts,tag_latency_ms,tag_input_tokens,tag_output_tokens,tag_finish_reason
-P1,e-commerce,1,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,78,,,
-P1,e-commerce,2,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,83,,,
-P1,e-commerce,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,78,,,
-P1,e-commerce,4,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,78,,,
-P1,e-commerce,5,,ServiceError,,1,78,,,,ServiceError,0,,0,,1,75,,,
-P2,healthcare,1,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,75,,,
-P2,healthcare,2,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-P2,healthcare,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-P2,healthcare,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-P2,healthcare,5,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,75,,,
-P3,fintech,1,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,76,,,
-P3,fintech,2,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,75,,,
-P3,fintech,3,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,75,,,
-P3,fintech,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,76,,,
-P3,fintech,5,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,74,,,
-P4,logistics,1,,ServiceError,,1,79,,,,ServiceError,0,,0,,1,75,,,
-P4,logistics,2,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,87,,,
-P4,logistics,3,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,75,,,
-P4,logistics,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-P4,logistics,5,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,77,,,
-P5,education,1,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,76,,,
-P5,education,2,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,75,,,
-P5,education,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,85,,,
-P5,education,4,,ServiceError,,1,85,,,,ServiceError,0,,0,,1,75,,,
-P5,education,5,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,76,,,
-T1,e-commerce,1,,ServiceError,,1,74,,,,ServiceError,0,,0,,1,75,,,
-T1,e-commerce,2,,ServiceError,,1,78,,,,ServiceError,0,,0,,1,75,,,
-T1,e-commerce,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,76,,,
-T1,e-commerce,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,76,,,
-T1,e-commerce,5,,ServiceError,,1,77,,,,ServiceError,0,,0,,1,76,,,
-T2,healthcare,1,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,78,,,
-T2,healthcare,2,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T2,healthcare,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,77,,,
-T2,healthcare,4,,ServiceError,,1,74,,,,ServiceError,0,,0,,1,77,,,
-T2,healthcare,5,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,78,,,
-T3,fintech,1,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T3,fintech,2,,ServiceError,,1,74,,,,ServiceError,0,,0,,1,77,,,
-T3,fintech,3,,ServiceError,,1,82,,,,ServiceError,0,,0,,1,75,,,
-T3,fintech,4,,ServiceError,,1,76,,,,ServiceError,0,,0,,1,77,,,
-T3,fintech,5,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T4,logistics,1,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,79,,,
-T4,logistics,2,,ServiceError,,1,74,,,,ServiceError,0,,0,,1,76,,,
-T4,logistics,3,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,79,,,
-T4,logistics,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,84,,,
-T4,logistics,5,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T5,education,1,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T5,education,2,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,74,,,
-T5,education,3,,ServiceError,,1,79,,,,ServiceError,0,,0,,1,74,,,
-T5,education,4,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
-T5,education,5,,ServiceError,,1,75,,,,ServiceError,0,,0,,1,75,,,
+P1,e-commerce,1,gpt-4o-2024-11-20,Success,92,1,7585,574,325,Stop,Success,18,asp.net core; azure blob storage; chart.js; docker compose; ef core inmemory; entity framework core; github actions; hangfire; jwt; react; redux toolkit; repository pattern; rowversion; sql server; typescript; unit of work; web api; xunit,1,e-commerce,1,1156,507,89,Stop
+P1,e-commerce,2,gpt-4o-2024-11-20,Success,92,1,6230,574,326,Stop,Success,18,asp.net core; azure blob storage; chart.js; docker compose; ef core inmemory; entity framework core; github actions; hangfire; jwt; react; redux toolkit; repository pattern; rowversion; sql server; typescript; unit of work; web api; xunit,1,e-commerce,1,1411,507,89,Stop
+P1,e-commerce,3,gpt-4o-2024-11-20,Success,92,1,4300,574,362,Stop,Success,18,asp.net core; azure blob storage; chart.js; docker compose; ef core inmemory; entity framework core; github actions; hangfire; jwt; react; redux toolkit; repository pattern; rowversion; sql server; typescript; unit of work; web api; xunit,1,e-commerce,1,1453,507,89,Stop
+P1,e-commerce,4,gpt-4o-2024-11-20,Success,92,1,4688,574,278,Stop,Success,18,asp.net core; azure blob storage; chart.js; docker compose; ef core inmemory; entity framework core; github actions; hangfire; jwt; react; redux toolkit; repository pattern; rowversion; sql server; typescript; unit of work; web api; xunit,1,e-commerce,1,1246,507,89,Stop
+P1,e-commerce,5,gpt-4o-2024-11-20,Success,92,1,6639,574,351,Stop,Success,18,asp.net core; azure blob storage; chart.js; docker compose; ef core in-memory; entity framework core; github actions; hangfire; jwt; react; redux toolkit; repository pattern; rowversion; sql server; typescript; unit of work; web api; xunit,1,e-commerce,1,919,507,89,Stop
+P2,healthcare,1,gpt-4o-2024-11-20,Success,88,1,2662,601,260,Stop,Success,12,densenet-121; docker; fastapi; grad-cam; imagenet; nih chestx-ray14; postgresql; pydicom; python; pytorch; streamlit; transfer learning,1,healthcare,1,1125,535,68,Stop
+P2,healthcare,2,gpt-4o-2024-11-20,Success,88,1,3581,601,340,Stop,Success,12,densenet-121; docker; fastapi; grad-cam; imagenet; nih chestx-ray14; postgresql; pydicom; python; pytorch; streamlit; transfer learning,1,healthcare,1,1090,535,68,Stop
+P2,healthcare,3,gpt-4o-2024-11-20,Success,88,1,2114,601,210,Stop,Success,11,densenet-121; docker; fastapi; grad-cam; imagenet; nih chestx-ray14; postgresql; pydicom; python; pytorch; streamlit,1,healthcare,1,729,535,64,Stop
+P2,healthcare,4,gpt-4o-2024-11-20,Success,88,1,2312,601,235,Stop,Success,12,densenet-121; docker; fastapi; grad-cam; imagenet; nih chestx-ray14; postgresql; pydicom; python; pytorch; streamlit; transfer learning,1,healthcare,1,816,535,68,Stop
+P2,healthcare,5,gpt-4o-2024-11-20,Success,85,1,2749,601,275,Stop,Success,11,densenet-121; docker; fastapi; grad-cam; imagenet; nih chestx-ray14; postgresql; pydicom; python; pytorch; streamlit,1,healthcare,1,733,535,64,Stop
+P3,fintech,1,gpt-4o-2024-11-20,Success,95,1,2688,578,195,Stop,Success,11,apache kafka; gatling; gradient boosting; grafana; java; kafka streams; micrometer; postgresql; prometheus; redis; spring boot,1,fintech,1,907,512,57,Stop
+P3,fintech,2,gpt-4o-2024-11-20,Success,95,1,2137,578,182,Stop,Success,11,apache kafka; gatling; gradient boosting; grafana; java; kafka streams; micrometer; postgresql; prometheus; redis; spring boot,1,fintech,1,794,512,57,Stop
+P3,fintech,3,gpt-4o-2024-11-20,Success,95,1,3623,578,247,Stop,Success,11,apache kafka; gatling; gradient boosting; grafana; java; kafka streams; micrometer; postgresql; prometheus; redis; spring boot,1,fintech,1,903,512,57,Stop
+P3,fintech,4,gpt-4o-2024-11-20,Success,95,1,3824,578,202,Stop,Success,11,apache kafka; gatling; gradient boosting; grafana; java; kafka streams; micrometer; postgresql; prometheus; redis; spring boot,1,fintech,1,792,512,57,Stop
+P3,fintech,5,gpt-4o-2024-11-20,Success,92,1,4291,578,225,Stop,Success,11,apache kafka; gatling; gradient boosting; grafana; java; kafka streams; micrometer; postgresql; prometheus; redis; spring boot,1,fintech,1,915,512,57,Stop
+P4,logistics,1,gpt-4o-2024-11-20,Success,94,1,5025,589,270,Stop,Success,13,2-opt; go; grpc; kubernetes; openstreetmap; or-opt; osrm; postgis; postgresql; race detector; redis; rest; simulated annealing,1,logistics,1,1428,523,65,Stop
+P4,logistics,2,gpt-4o-2024-11-20,Success,94,1,4163,589,297,Stop,Success,13,2-opt; go; grpc; kubernetes; openstreetmap; or-opt; osrm; postgis; postgresql; race detector; redis; rest; simulated annealing,1,logistics,1,1248,523,65,Stop
+P4,logistics,3,gpt-4o-2024-11-20,Success,94,1,7391,589,316,Stop,Success,9,go; grpc; kubernetes; openstreetmap; osrm; postgis; postgresql; redis; rest,1,logistics,1,952,523,47,Stop
+P4,logistics,4,gpt-4o-2024-11-20,Success,92,1,5055,589,272,Stop,Success,9,go; grpc; kubernetes; openstreetmap; osrm; postgis; postgresql; redis; rest,1,logistics,1,922,523,47,Stop
+P4,logistics,5,gpt-4o-2024-11-20,Success,94,1,5356,589,300,Stop,Success,9,go; grpc; kubernetes; openstreetmap; osrm; postgis; postgresql; redis; rest,1,logistics,1,918,523,47,Stop
+P5,education,1,gpt-4o-2024-11-20,Success,88,1,3067,584,224,Stop,Success,8,cloud firestore; drift; firebase authentication; firebase storage; flutter; flutter test; riverpod; sqlite,1,education,1,896,518,43,Stop
+P5,education,2,gpt-4o-2024-11-20,Success,88,1,3196,584,233,Stop,Success,8,cloud firestore; drift; firebase authentication; firebase storage; flutter; flutter test; riverpod; sqlite,1,education,1,512,518,43,Stop
+P5,education,3,gpt-4o-2024-11-20,Success,88,1,7722,584,311,Stop,Success,8,cloud firestore; drift; firebase authentication; firebase storage; flutter; flutter test; riverpod; sqlite,1,education,1,776,518,43,Stop
+P5,education,4,gpt-4o-2024-11-20,Success,88,1,3583,584,287,Stop,Success,8,cloud firestore; drift; firebase authentication; firebase storage; flutter; flutter test; riverpod; sqlite,1,education,1,716,518,43,Stop
+P5,education,5,gpt-4o-2024-11-20,Success,88,1,5801,584,306,Stop,Success,8,cloud firestore; drift; firebase authentication; firebase storage; flutter; flutter test; riverpod; sqlite,1,education,1,945,518,43,Stop
+T1,e-commerce,1,gpt-4o-2024-11-20,Success,30,1,3184,305,134,Stop,Success,1,c#,0,,1,589,239,15,Stop
+T1,e-commerce,2,gpt-4o-2024-11-20,Success,30,1,2841,305,121,Stop,Success,1,c#,0,,1,496,239,15,Stop
+T1,e-commerce,3,gpt-4o-2024-11-20,Success,20,1,2627,305,124,Stop,Success,1,c#,0,,1,768,239,15,Stop
+T1,e-commerce,4,gpt-4o-2024-11-20,Success,25,1,3225,305,158,Stop,Success,1,c#,0,,1,753,239,15,Stop
+T1,e-commerce,5,gpt-4o-2024-11-20,Success,25,1,1866,305,109,Stop,Success,1,c#,0,,1,549,239,15,Stop
+T2,healthcare,1,gpt-4o-2024-11-20,Success,20,1,1836,311,133,Stop,Success,1,python,1,healthcare,1,554,245,17,Stop
+T2,healthcare,2,gpt-4o-2024-11-20,Success,20,1,1603,311,121,Stop,Success,1,python,1,healthcare,1,444,245,17,Stop
+T2,healthcare,3,gpt-4o-2024-11-20,Success,20,1,1528,311,129,Stop,Success,1,python,0,,1,482,245,14,Stop
+T2,healthcare,4,gpt-4o-2024-11-20,Success,20,1,1333,311,119,Stop,Success,1,python,0,,1,412,245,14,Stop
+T2,healthcare,5,gpt-4o-2024-11-20,Success,20,1,3341,311,124,Stop,Success,1,python,1,healthcare,1,751,245,17,Stop
+T3,fintech,1,gpt-4o-2024-11-20,Success,20,1,1765,306,123,Stop,Success,1,java,1,fintech,1,486,239,17,Stop
+T3,fintech,2,gpt-4o-2024-11-20,Success,20,1,1535,306,117,Stop,Success,1,java,1,fintech,1,398,239,17,Stop
+T3,fintech,3,gpt-4o-2024-11-20,Success,20,1,3328,306,126,Stop,Success,1,java,1,fintech,1,459,239,17,Stop
+T3,fintech,4,gpt-4o-2024-11-20,Success,20,1,2878,306,131,Stop,Success,1,java,1,fintech,1,409,239,17,Stop
+T3,fintech,5,gpt-4o-2024-11-20,Success,20,1,2795,306,133,Stop,Success,1,java,1,fintech,1,688,239,17,Stop
+T4,logistics,1,gpt-4o-2024-11-20,Success,20,1,3068,304,121,Stop,Success,0,,1,logistics,1,513,238,15,Stop
+T4,logistics,2,gpt-4o-2024-11-20,Success,20,1,1944,304,111,Stop,Success,0,,1,logistics,1,432,238,15,Stop
+T4,logistics,3,gpt-4o-2024-11-20,Success,20,1,2187,304,114,Stop,Success,0,,1,logistics,1,451,238,15,Stop
+T4,logistics,4,gpt-4o-2024-11-20,Success,20,1,1434,304,115,Stop,Success,0,,1,logistics,1,425,238,15,Stop
+T4,logistics,5,gpt-4o-2024-11-20,Success,20,1,1621,304,135,Stop,Success,0,,1,logistics,1,918,238,15,Stop
+T5,education,1,gpt-4o-2024-11-20,Success,10,1,2693,291,113,Stop,Success,0,,0,,1,447,225,12,Stop
+T5,education,2,gpt-4o-2024-11-20,Success,10,1,1799,291,114,Stop,Success,0,,0,,1,491,225,12,Stop
+T5,education,3,gpt-4o-2024-11-20,Success,10,1,3650,291,119,Stop,Success,0,,0,,1,392,225,12,Stop
+T5,education,4,gpt-4o-2024-11-20,Success,10,1,2704,291,116,Stop,Success,0,,0,,1,416,225,12,Stop
+T5,education,5,gpt-4o-2024-11-20,Success,10,1,1235,291,116,Stop,Success,0,,0,,1,378,225,12,Stop
